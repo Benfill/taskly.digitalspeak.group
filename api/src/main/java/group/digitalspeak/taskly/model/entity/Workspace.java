@@ -1,8 +1,10 @@
 package group.digitalspeak.taskly.model.entity;
 
 import java.util.List;
+import java.util.Map;
 
-import com.fasterxml.jackson.annotation.JsonManagedReference;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -30,7 +32,19 @@ public class Workspace extends BaseEntity {
 	@NotNull(message = "name is required")
 	private String name;
 
-	@JsonManagedReference
+	@Column(name = "color")
+	private String color;
+
+	@Column(name = "avatar")
+	private String avatar;
+
+	@JdbcTypeCode(SqlTypes.JSON)
+	@Column(name = "settings", columnDefinition = "json")
+	private Map<String, Object> settings;
+
 	@OneToMany(mappedBy = "workspace", cascade = CascadeType.ALL)
 	private List<Space> spaces;
+
+	@OneToMany(mappedBy = "workspace", cascade = CascadeType.ALL)
+	private List<WorkspaceMember> members;
 }

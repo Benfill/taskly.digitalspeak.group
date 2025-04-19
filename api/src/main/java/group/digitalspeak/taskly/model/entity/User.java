@@ -1,20 +1,18 @@
 package group.digitalspeak.taskly.model.entity;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
-import com.fasterxml.jackson.annotation.JsonManagedReference;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
-import group.digitalspeak.taskly.model.entity.enums.EAuthRole;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -28,33 +26,32 @@ import lombok.Setter;
 @NoArgsConstructor
 @Entity
 @Table(name = "users")
-class User extends BaseEntity {
-
-	@Column(name = "name", nullable = false)
-	@NotBlank(message = "name is required")
-	@NotNull(message = "name is required")
-	private String name;
-
-	@Column(name = "email", nullable = false)
+public class User extends BaseEntity {
+	@Column(name = "email", nullable = false, unique = true)
 	@NotBlank(message = "email is required")
-	@NotNull(message = "email is required")
+	@Email(message = "invalid email format")
 	private String email;
 
-	@Column(name = "password", nullable = false)
+	@Column(name = "username", unique = true)
+	private String username;
+
+	@Column(name = "full_name")
+	private String fullName;
+
+	@Column(name = "profile_picture")
+	private String profilePicture;
+
+	@Column(name = "password_hash", nullable = false)
 	@NotBlank(message = "password is required")
-	@NotNull(message = "password is required")
-	private String password;
+	private String passwordHash;
 
-	@Enumerated(EnumType.STRING)
-	@Column(name = "role", nullable = false)
-	@NotBlank(message = "role is required")
-	@NotNull(message = "role is required")
-	private EAuthRole role;
+	@Column(name = "is_verified")
+	private Boolean isVerified;
 
-	@OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
-	private List<UserWorkspace> workspaces = new ArrayList<>();
+	@JdbcTypeCode(SqlTypes.JSON)
+	@Column(name = "preferences", columnDefinition = "json")
+	private Map<String, Object> preferences;
 
-	@JsonManagedReference
 	@OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
-	private List<Task> tasks;
+	private List<WorkspaceMember> workspaceMemberships;
 }

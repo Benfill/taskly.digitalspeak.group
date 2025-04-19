@@ -1,13 +1,15 @@
 package group.digitalspeak.taskly.model.entity;
 
 import java.util.List;
+import java.util.Map;
 
-import com.fasterxml.jackson.annotation.JsonBackReference;
-import com.fasterxml.jackson.annotation.JsonManagedReference;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
@@ -33,22 +35,33 @@ public class Space extends BaseEntity {
 	@NotNull(message = "name is required")
 	private String name;
 
-	@JsonBackReference
-	@ManyToOne
-	@JoinColumn(name = "parent_space_id", nullable = true)
-	private Space parentSpace;
+	@Column(name = "color")
+	private String color;
 
-	@JsonBackReference
-	@ManyToOne
+	@Column(name = "is_private")
+	private Boolean isPrivate;
+
+	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "workspace_id", nullable = false)
 	private Workspace workspace;
 
-	@JsonManagedReference
-	@OneToMany(mappedBy = "space", cascade = CascadeType.ALL)
-	private List<Task> tasks;
+	@JdbcTypeCode(SqlTypes.JSON)
+	@Column(name = "enabled_features", columnDefinition = "json")
+	private List<String> enabledFeatures;
 
-	@JsonBackReference
-	@ManyToOne
-	@JoinColumn(name = "user_id", nullable = true)
-	private User assigned;
+	@JdbcTypeCode(SqlTypes.JSON)
+	@Column(name = "settings", columnDefinition = "json")
+	private Map<String, Object> settings;
+
+	@OneToMany(mappedBy = "space", cascade = CascadeType.ALL)
+	private List<TaskList> lists;
+
+	@OneToMany(mappedBy = "space", cascade = CascadeType.ALL)
+	private List<Folder> folders;
+
+	@OneToMany(mappedBy = "space", cascade = CascadeType.ALL)
+	private List<Status> statuses;
+
+	@OneToMany(mappedBy = "space", cascade = CascadeType.ALL)
+	private List<CustomField> customFields;
 }

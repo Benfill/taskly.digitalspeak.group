@@ -1,10 +1,13 @@
 package group.digitalspeak.taskly.model.entity;
 
-import group.digitalspeak.taskly.model.entity.enums.EAttributeType;
+import group.digitalspeak.taskly.model.entity.enums.StatusType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -20,16 +23,27 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
-@Table(name = "spaces")
-public class Attribute extends BaseEntity {
+@Table(name = "statuses")
+public class Status extends BaseEntity {
 	@Column(name = "name", nullable = false)
 	@NotBlank(message = "name is required")
 	@NotNull(message = "name is required")
 	private String name;
 
+	@Column(name = "color")
+	private String color;
+
+	@Column(name = "is_default")
+	private Boolean isDefault;
+
+	@Column(name = "order_index")
+	private Integer orderIndex;
+
+	@Column(name = "type")
 	@Enumerated(EnumType.STRING)
-	@Column(name = "type", nullable = false)
-	@NotBlank(message = "type is required")
-	@NotNull(message = "type is required")
-	private EAttributeType type;
+	private StatusType type;
+
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "space_id", nullable = false)
+	private Space space;
 }
