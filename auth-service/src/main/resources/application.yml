@@ -1,0 +1,23 @@
+server:
+  port: ${SERVER_PORT:8080}  # Default to 8080 if not set
+
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO:update}
+    show-sql: ${SPRING_JPA_SHOW_SQL:true}
+    properties:
+      hibernate:
+        format_sql: ${SPRING_JPA_PROPERTIES_HIBERNATE_FORMAT_SQL:true}
+
+jwt:
+  secret: ${JWT_SECRET}
+  expiration: ${JWT_EXPIRATION:86400}  # Default to 86400 (24h) if not set
+
+auth:
+  enable-2fa: ${AUTH_ENABLE_2FA:true}  # Default to true if not set
+  enable-email-verification: ${AUTH_ENABLE_EMAIL_VERIFICATION:false}  # Default to false
