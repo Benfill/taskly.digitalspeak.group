@@ -3,23 +3,24 @@ package group.digitalspeak.taskly.service;
 import java.util.List;
 import java.util.UUID;
 
+import group.digitalspeak.taskly.dto.response.WorkspaceResp;
 import group.digitalspeak.taskly.model.entity.Workspace;
 import group.digitalspeak.taskly.model.entity.enums.WorkspaceRole;
 
 public interface IWorkspaceService {
-	Workspace createWorkspace(Workspace workspace);
+	WorkspaceResp createWorkspace(Workspace workspace);
 
-	Workspace updateWorkspace(UUID id, Workspace workspace);
+	WorkspaceResp updateWorkspace(UUID id, Workspace workspace);
 
 	void deleteWorkspace(UUID id);
 
-	Workspace getWorkspaceById(UUID id);
+	WorkspaceResp getWorkspaceById(UUID id);
 
-	List<Workspace> getAllWorkspaces();
+	List<WorkspaceResp> getAllWorkspaces();
 
-	List<Workspace> searchWorkspacesByName(String name);
+	List<WorkspaceResp> searchWorkspacesByName(String name);
 
-	Workspace addMemberToWorkspace(UUID workspaceId, UUID userId, WorkspaceRole role);
+	WorkspaceResp addMemberToWorkspace(UUID workspaceId, UUID userId, WorkspaceRole role);
 
 	void removeMemberFromWorkspace(UUID workspaceId, UUID userId);
 }
