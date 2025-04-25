@@ -17,10 +17,8 @@ import lombok.Getter;
 import lombok.Setter;
 
 @MappedSuperclass
-@Getter
-@Setter
-@EntityListeners(AuditingEntityListener.class)
 @Data
+@EntityListeners(AuditingEntityListener.class)
 public abstract class BaseEntity {
 
 	@Id
@@ -32,5 +30,13 @@ public abstract class BaseEntity {
 
 	@LastModifiedDate
 	private LocalDateTime updatedAt;
+
+	public UUID getId() {
+		return this.id;
+	}
+
+	public void setId(UUID id) {
+		this.id = id;
+	}
 
 }

@@ -10,6 +10,8 @@ import group.digitalspeak.taskly.service.IAuthService;
 @Service
 public class AuthService implements IAuthService {
 
+	private final UUID TEST_USER_ID = UUID.fromString("00000000-0000-0000-0000-000000000001");
+
 	@Override
 	public User authenticate(String email, String password) {
 		// TODO Auto-generated method stub
@@ -36,8 +38,8 @@ public class AuthService implements IAuthService {
 
 	@Override
 	public UUID getCurrentUserId() {
-		// TODO Auto-generated method stub
-		return null;
+		// For testing purposes, return a fixed test user ID
+		return TEST_USER_ID;
 	}
 
 }

@@ -17,9 +17,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import group.digitalspeak.taskly.dto.request.WorkspaceReq;
 import group.digitalspeak.taskly.dto.response.WorkspaceResp;
-import group.digitalspeak.taskly.model.entity.Workspace;
-import group.digitalspeak.taskly.model.entity.enums.WorkspaceRole;
 import group.digitalspeak.taskly.service.IWorkspaceService;
 import jakarta.validation.Valid;
 
@@ -36,14 +35,14 @@ public class WorkspaceController {
 	}
 
 	@PostMapping
-	public ResponseEntity<WorkspaceResp> createWorkspace(@Valid @RequestBody Workspace workspace) {
+	public ResponseEntity<WorkspaceResp> createWorkspace(@Valid @RequestBody WorkspaceReq workspace) {
 		WorkspaceResp createdWorkspace = workspaceService.createWorkspace(workspace);
 		return new ResponseEntity<>(createdWorkspace, HttpStatus.CREATED);
 	}
 
 	@PutMapping("/{id}")
 	public ResponseEntity<WorkspaceResp> updateWorkspace(@PathVariable UUID id,
-			@Valid @RequestBody Workspace workspace) {
+			@Valid @RequestBody WorkspaceReq workspace) {
 		WorkspaceResp updatedWorkspace = workspaceService.updateWorkspace(id, workspace);
 		return ResponseEntity.ok(updatedWorkspace);
 	}
@@ -76,18 +75,5 @@ public class WorkspaceController {
 	public ResponseEntity<List<WorkspaceResp>> searchWorkspacesByName(@RequestParam String name) {
 		List<WorkspaceResp> workspaces = workspaceService.searchWorkspacesByName(name);
 		return ResponseEntity.ok(workspaces);
-	}
-
-	@PostMapping("/{workspaceId}/members/{userId}")
-	public ResponseEntity<WorkspaceResp> addMemberToWorkspace(@PathVariable UUID workspaceId, @PathVariable UUID userId,
-			@RequestParam WorkspaceRole role) {
-		WorkspaceResp workspace = workspaceService.addMemberToWorkspace(workspaceId, userId, role);
-		return ResponseEntity.ok(workspace);
-	}
-
-	@DeleteMapping("/{workspaceId}/members/{userId}")
-	public ResponseEntity<Void> removeMemberFromWorkspace(@PathVariable UUID workspaceId, @PathVariable UUID userId) {
-		workspaceService.removeMemberFromWorkspace(workspaceId, userId);
-		return ResponseEntity.noContent().build();
 	}
 }

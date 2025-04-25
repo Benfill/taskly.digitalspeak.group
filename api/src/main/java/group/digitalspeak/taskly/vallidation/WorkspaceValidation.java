@@ -7,7 +7,9 @@ import org.springframework.stereotype.Component;
 
 import group.digitalspeak.taskly.dto.request.WorkspaceReq;
 import group.digitalspeak.taskly.model.entity.Workspace;
+import group.digitalspeak.taskly.model.entity.WorkspaceMember;
 import group.digitalspeak.taskly.model.entity.enums.WorkspaceRole;
+import group.digitalspeak.taskly.repository.WorkspaceMemberRepository;
 import group.digitalspeak.taskly.service.IAuthService;
 import jakarta.validation.ValidationException;
 
@@ -15,7 +17,10 @@ import jakarta.validation.ValidationException;
 public class WorkspaceValidation {
 
 	@Autowired
-	public IAuthService authService;
+	private IAuthService authService;
+	
+	@Autowired
+	private WorkspaceMemberRepository memberRepository;
 
 	public void validateWorkspace(WorkspaceReq workspace) {
 		if (workspace == null) {
@@ -34,11 +39,17 @@ public class WorkspaceValidation {
 	public void validateWorkspacePermissions(Workspace workspace) {
 		UUID currentUserId = authService.getCurrentUserId();
 
-		boolean isOwnerOrAdmin = workspace.getCreatorId().equals(currentUserId) || (workspace.getMembers() != null
-				&& workspace.getMembers().stream().anyMatch(member -> member.getUserId().equals(currentUserId)
-						&& (member.getRole() == WorkspaceRole.ADMIN || member.getRole() == WorkspaceRole.OWNER)));
+		// Check if user is the creator
+		if (workspace.getCreatorId().equals(currentUserId)) {
+			return;
+		}
 
-		if (!isOwnerOrAdmin) {
+		// Check if user is admin or owner
+		boolean isAdminOrOwner = memberRepository.findByWorkspaceIdAndUserId(workspace.getId(), currentUserId)
+				.map(member -> member.getRole() == WorkspaceRole.ADMIN || member.getRole() == WorkspaceRole.OWNER)
+				.orElse(false);
+
+		if (!isAdminOrOwner) {
 			throw new ValidationException("You don't have permission to update this workspace");
 		}
 	}
@@ -46,18 +57,31 @@ public class WorkspaceValidation {
 	public void validateWorkspaceOwnership(Workspace workspace) {
 		UUID currentUserId = authService.getCurrentUserId();
 
+		// Check if user is the creator
 		if (!workspace.getCreatorId().equals(currentUserId)) {
-			throw new ValidationException("Only the workspace owner can delete the workspace");
+			// Check if the user is an owner (not just the creator)
+			boolean isOwner = memberRepository.findByWorkspaceIdAndUserId(workspace.getId(), currentUserId)
+					.map(member -> member.getRole() == WorkspaceRole.OWNER)
+					.orElse(false);
+
+			if (!isOwner) {
+				throw new ValidationException("Only the workspace owner can delete the workspace");
+			}
 		}
 	}
 
 	public void validateWorkspaceAccess(Workspace workspace) {
 		UUID currentUserId = authService.getCurrentUserId();
 
-		boolean hasMemberAccess = workspace.getCreatorId().equals(currentUserId) || (workspace.getMembers() != null
-				&& workspace.getMembers().stream().anyMatch(member -> member.getUserId().equals(currentUserId)));
+		// Check if user is the creator
+		if (workspace.getCreatorId().equals(currentUserId)) {
+			return;
+		}
 
-		if (!hasMemberAccess) {
+		// Check if user is a member
+		boolean isMember = memberRepository.findByWorkspaceIdAndUserId(workspace.getId(), currentUserId).isPresent();
+
+		if (!isMember) {
 			throw new ValidationException("You don't have access to this workspace");
 		}
 	}
@@ -65,9 +89,15 @@ public class WorkspaceValidation {
 	public void validateWorkspaceManagementPermissions(Workspace workspace) {
 		UUID currentUserId = authService.getCurrentUserId();
 
-		boolean canManageMembers = workspace.getCreatorId().equals(currentUserId) || (workspace.getMembers() != null
-				&& workspace.getMembers().stream().anyMatch(member -> member.getUserId().equals(currentUserId)
-						&& (member.getRole() == WorkspaceRole.ADMIN || member.getRole() == WorkspaceRole.OWNER)));
+		// Check if user is the creator
+		if (workspace.getCreatorId().equals(currentUserId)) {
+			return;
+		}
+
+		// Check if user is admin or owner
+		boolean canManageMembers = memberRepository.findByWorkspaceIdAndUserId(workspace.getId(), currentUserId)
+				.map(member -> member.getRole() == WorkspaceRole.ADMIN || member.getRole() == WorkspaceRole.OWNER)
+				.orElse(false);
 
 		if (!canManageMembers) {
 			throw new ValidationException("You don't have permission to manage members in this workspace");
