@@ -46,7 +46,7 @@ public class TaskList extends BaseEntity {
 	@JoinColumn(name = "folder_id")
 	private Folder folder;
 
-	@OneToMany(mappedBy = "list", cascade = CascadeType.ALL)
+	@OneToMany(mappedBy = "taskList", cascade = CascadeType.ALL)
 	private List<Task> tasks;
 
 	@JdbcTypeCode(SqlTypes.JSON)

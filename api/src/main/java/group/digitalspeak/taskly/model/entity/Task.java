@@ -62,7 +62,7 @@ public class Task extends BaseEntity {
 
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "list_id", nullable = false)
-	private List<TaskList> list;
+	private TaskList taskList;
 
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "parent_id", nullable = true)
