@@ -7,7 +7,6 @@ import org.springframework.stereotype.Component;
 
 import group.digitalspeak.taskly.dto.request.WorkspaceReq;
 import group.digitalspeak.taskly.model.entity.Workspace;
-import group.digitalspeak.taskly.model.entity.WorkspaceMember;
 import group.digitalspeak.taskly.model.entity.enums.WorkspaceRole;
 import group.digitalspeak.taskly.repository.WorkspaceMemberRepository;
 import group.digitalspeak.taskly.service.IAuthService;
@@ -18,7 +17,7 @@ public class WorkspaceValidation {
 
 	@Autowired
 	private IAuthService authService;
-	
+
 	@Autowired
 	private WorkspaceMemberRepository memberRepository;
 
@@ -61,8 +60,7 @@ public class WorkspaceValidation {
 		if (!workspace.getCreatorId().equals(currentUserId)) {
 			// Check if the user is an owner (not just the creator)
 			boolean isOwner = memberRepository.findByWorkspaceIdAndUserId(workspace.getId(), currentUserId)
-					.map(member -> member.getRole() == WorkspaceRole.OWNER)
-					.orElse(false);
+					.map(member -> member.getRole() == WorkspaceRole.OWNER).orElse(false);
 
 			if (!isOwner) {
 				throw new ValidationException("Only the workspace owner can delete the workspace");
