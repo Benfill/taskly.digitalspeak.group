@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.rest.webmvc.ResourceNotFoundException;
+import org.springframework.stereotype.Service;
 
 import group.digitalspeak.taskly.dto.request.SpaceReq;
 import group.digitalspeak.taskly.dto.response.SpaceResp;
@@ -13,12 +14,18 @@ import group.digitalspeak.taskly.model.entity.Space;
 import group.digitalspeak.taskly.repository.SpaceRepository;
 import group.digitalspeak.taskly.service.ISpaceService;
 
+@Service
 public class SpaceService implements ISpaceService {
 
 	@Autowired
 	private SpaceRepository repository;
 	@Autowired
 	private SpaceMapper mapper;
+
+	@Override
+	public Space getById(UUID id) {
+		return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Space not found"));
+	}
 
 	@Override
 	public SpaceResp createSpace(SpaceReq dto) {
@@ -29,9 +36,16 @@ public class SpaceService implements ISpaceService {
 
 	@Override
 	public SpaceResp updateSpace(UUID id, SpaceReq dto) {
-		Space space = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Space not found"));
-		/* space */
-		return null;
+		Space existingSpace = getById(id);
+		// Create a new entity from DTO
+		Space updatedData = mapper.dtoToEntity(dto);
+
+		// Keep the same ID and creator
+		updatedData.setId(existingSpace.getId());
+
+		// Save the updated workspace
+		Space updatedWorkspace = repository.save(updatedData);
+		return mapper.entityToDto(updatedWorkspace);
 	}
 
 	@Override
@@ -42,26 +56,24 @@ public class SpaceService implements ISpaceService {
 
 	@Override
 	public SpaceResp getSpaceById(UUID id) {
-		// TODO Auto-generated method stub
-		return null;
+		return mapper.entityToDto(getById(id));
 	}
 
 	@Override
 	public List<SpaceResp> getAllSpaces(UUID workspaceId) {
-		// TODO Auto-generated method stub
-		return null;
+		return mapper.entitiesToDto(repository.findAll());
 	}
 
 	@Override
 	public List<SpaceResp> getAllSpacesByWorkspace(UUID workspaceId) {
-		// TODO Auto-generated method stub
-		return null;
+		List<Space> spaces = repository.findByWorkspaceId(workspaceId);
+		return mapper.entitiesToDto(spaces);
 	}
 
 	@Override
 	public List<SpaceResp> searchSpacesInWorkspace(UUID workspaceId, String name) {
-		// TODO Auto-generated method stub
-		return null;
+		List<Space> spaces = repository.findByWorkspaceIdAndName(workspaceId, name);
+		return mapper.entitiesToDto(spaces);
 	}
 
 }

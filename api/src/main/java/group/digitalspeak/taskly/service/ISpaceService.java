@@ -5,8 +5,12 @@ import java.util.UUID;
 
 import group.digitalspeak.taskly.dto.request.SpaceReq;
 import group.digitalspeak.taskly.dto.response.SpaceResp;
+import group.digitalspeak.taskly.model.entity.Space;
 
 public interface ISpaceService {
+
+	Space getById(UUID id);
+
 	SpaceResp createSpace(SpaceReq space);
 
 	SpaceResp updateSpace(UUID id, SpaceReq space);

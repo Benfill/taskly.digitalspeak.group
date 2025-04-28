@@ -46,12 +46,6 @@ public class SpaceController {
 		service.deleteSpace(id);
 		return ResponseEntity.noContent().build();
 	}
-//
-//	@GetMapping("/owner/{id}")
-//	public ResponseEntity<SpaceResp> getSpaceByOwner(@PathVariable UUID id) {
-//		SpaceResp space = service.getSpaceByOwner(id);
-//		return ResponseEntity.ok(space);
-//	}
 
 	@GetMapping("/{id}")
 	public ResponseEntity<SpaceResp> getSpaceById(@PathVariable UUID id) {
