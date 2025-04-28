@@ -1,6 +1,5 @@
 package group.digitalspeak.taskly.dto.response;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -14,8 +13,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Data
-public class WorkspaceResp {
-	private UUID id;
+public class WorkspaceResp extends BaseDto {
 	private String name;
 	private String color;
 	private String avatar;
@@ -24,6 +22,4 @@ public class WorkspaceResp {
 	private List<Space> spaces;
 	private List<WorkspaceMember> members;
 	private UUID creatorId;
-	private LocalDateTime createdAt;
-	private LocalDateTime updatedAt;
 }

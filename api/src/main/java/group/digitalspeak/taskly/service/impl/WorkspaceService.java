@@ -1,8 +1,8 @@
 package group.digitalspeak.taskly.service.impl;
 
 import java.util.List;
-import java.util.stream.Collectors;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.rest.webmvc.ResourceNotFoundException;
@@ -51,13 +51,14 @@ public class WorkspaceService implements IWorkspaceService {
 		// Convert DTO to entity
 		Workspace workspace = mapper.dtoToEntity(workspaceReq);
 		workspace.setCreatorId(ownerId);
-		
+
 		// Save workspace first
 		Workspace savedWorkspace = workspaceRepository.save(workspace);
-		
+
 		// Add owner as member
-		WorkspaceMember member = memberService.addMemberToWorkspace(savedWorkspace.getId(), ownerId, WorkspaceRole.OWNER);
-		
+		WorkspaceMember member = memberService.addMemberToWorkspace(savedWorkspace.getId(), ownerId,
+				WorkspaceRole.OWNER);
+
 		// Return workspace with members
 		return mapper.entityToDto(savedWorkspace);
 	}
@@ -80,11 +81,11 @@ public class WorkspaceService implements IWorkspaceService {
 
 		// Create a new entity from DTO
 		Workspace updatedData = mapper.dtoToEntity(workspaceReq);
-		
+
 		// Keep the same ID and creator
 		updatedData.setId(existingWorkspace.getId());
 		updatedData.setCreatorId(existingWorkspace.getCreatorId());
-		
+
 		// Save the updated workspace
 		Workspace updatedWorkspace = workspaceRepository.save(updatedData);
 		return mapper.entityToDto(updatedWorkspace);
@@ -141,19 +142,17 @@ public class WorkspaceService implements IWorkspaceService {
 
 		// Find workspaces by name
 		List<Workspace> workspaces = workspaceRepository.findByNameContainingIgnoreCase(name);
-		
+
 		// Filter for user access - users should only see workspaces they're members of
-		List<Workspace> filteredWorkspaces = workspaces.stream()
-				.filter(workspace -> {
-					// Check if user is creator
-					if (workspace.getCreatorId().equals(userId)) {
-						return true;
-					}
-					
-					// Check if user is a member
-					return memberRepository.findByWorkspaceIdAndUserId(workspace.getId(), userId).isPresent();
-				})
-				.collect(Collectors.toList());
+		List<Workspace> filteredWorkspaces = workspaces.stream().filter(workspace -> {
+			// Check if user is creator
+			if (workspace.getCreatorId().equals(userId)) {
+				return true;
+			}
+
+			// Check if user is a member
+			return memberRepository.findByWorkspaceIdAndUserId(workspace.getId(), userId).isPresent();
+		}).collect(Collectors.toList());
 
 		return mapper.entitiesToDto(filteredWorkspaces);
 	}

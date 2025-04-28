@@ -26,13 +26,8 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/workspaces")
 @Validated
 public class WorkspaceController {
-
-	private final IWorkspaceService workspaceService;
-
 	@Autowired
-	public WorkspaceController(IWorkspaceService workspaceService) {
-		this.workspaceService = workspaceService;
-	}
+	private IWorkspaceService workspaceService;
 
 	@PostMapping
 	public ResponseEntity<WorkspaceResp> createWorkspace(@Valid @RequestBody WorkspaceReq workspace) {

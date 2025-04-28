@@ -25,50 +25,38 @@ import group.digitalspeak.taskly.service.IWorkspaceMemberService;
 @Validated
 public class WorkspaceMemberController {
 
-    private final IWorkspaceMemberService memberService;
+	@Autowired
+	private IWorkspaceMemberService memberService;
 
-    @Autowired
-    public WorkspaceMemberController(IWorkspaceMemberService memberService) {
-        this.memberService = memberService;
-    }
+	@GetMapping("/workspace/{workspaceId}")
+	public ResponseEntity<List<WorkspaceMember>> getAllMembersOfWorkspace(@PathVariable UUID workspaceId) {
+		List<WorkspaceMember> members = memberService.getAllMembersOfWorkspace(workspaceId);
+		return ResponseEntity.ok(members);
+	}
 
-    @GetMapping("/workspace/{workspaceId}")
-    public ResponseEntity<List<WorkspaceMember>> getAllMembersOfWorkspace(@PathVariable UUID workspaceId) {
-        List<WorkspaceMember> members = memberService.getAllMembersOfWorkspace(workspaceId);
-        return ResponseEntity.ok(members);
-    }
+	@PostMapping("/workspace/{workspaceId}/user/{userId}")
+	public ResponseEntity<WorkspaceMember> addMemberToWorkspace(@PathVariable UUID workspaceId,
+			@PathVariable UUID userId, @RequestParam WorkspaceRole role) {
+		WorkspaceMember member = memberService.addMemberToWorkspace(workspaceId, userId, role);
+		return new ResponseEntity<>(member, HttpStatus.CREATED);
+	}
 
-    @PostMapping("/workspace/{workspaceId}/user/{userId}")
-    public ResponseEntity<WorkspaceMember> addMemberToWorkspace(
-            @PathVariable UUID workspaceId,
-            @PathVariable UUID userId,
-            @RequestParam WorkspaceRole role) {
-        WorkspaceMember member = memberService.addMemberToWorkspace(workspaceId, userId, role);
-        return new ResponseEntity<>(member, HttpStatus.CREATED);
-    }
+	@DeleteMapping("/workspace/{workspaceId}/user/{userId}")
+	public ResponseEntity<Void> removeMemberFromWorkspace(@PathVariable UUID workspaceId, @PathVariable UUID userId) {
+		memberService.removeMemberFromWorkspace(workspaceId, userId);
+		return ResponseEntity.noContent().build();
+	}
 
-    @DeleteMapping("/workspace/{workspaceId}/user/{userId}")
-    public ResponseEntity<Void> removeMemberFromWorkspace(
-            @PathVariable UUID workspaceId,
-            @PathVariable UUID userId) {
-        memberService.removeMemberFromWorkspace(workspaceId, userId);
-        return ResponseEntity.noContent().build();
-    }
+	@PutMapping("/workspace/{workspaceId}/user/{userId}/role")
+	public ResponseEntity<WorkspaceMember> updateMemberRole(@PathVariable UUID workspaceId, @PathVariable UUID userId,
+			@RequestParam WorkspaceRole newRole) {
+		WorkspaceMember member = memberService.updateMemberRole(workspaceId, userId, newRole);
+		return ResponseEntity.ok(member);
+	}
 
-    @PutMapping("/workspace/{workspaceId}/user/{userId}/role")
-    public ResponseEntity<WorkspaceMember> updateMemberRole(
-            @PathVariable UUID workspaceId,
-            @PathVariable UUID userId,
-            @RequestParam WorkspaceRole newRole) {
-        WorkspaceMember member = memberService.updateMemberRole(workspaceId, userId, newRole);
-        return ResponseEntity.ok(member);
-    }
-
-    @GetMapping("/workspace/{workspaceId}/user/{userId}/is-admin")
-    public ResponseEntity<Boolean> isUserWorkspaceAdmin(
-            @PathVariable UUID workspaceId,
-            @PathVariable UUID userId) {
-        boolean isAdmin = memberService.isUserWorkspaceAdmin(workspaceId, userId);
-        return ResponseEntity.ok(isAdmin);
-    }
-} 
+	@GetMapping("/workspace/{workspaceId}/user/{userId}/is-admin")
+	public ResponseEntity<Boolean> isUserWorkspaceAdmin(@PathVariable UUID workspaceId, @PathVariable UUID userId) {
+		boolean isAdmin = memberService.isUserWorkspaceAdmin(workspaceId, userId);
+		return ResponseEntity.ok(isAdmin);
+	}
+}
