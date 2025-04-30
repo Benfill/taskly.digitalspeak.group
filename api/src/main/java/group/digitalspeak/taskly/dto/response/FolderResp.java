@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Data
-public class FolderResp {
+public class FolderResp extends BaseDto {
 	private String name;
 	private Boolean isHidden;
 	private Space space;

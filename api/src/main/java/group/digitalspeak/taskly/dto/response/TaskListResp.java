@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Data
-public class TaskListResp {
+public class TaskListResp extends BaseDto {
 	private String name;
 	private Boolean isFolder;
 	private Space space;
