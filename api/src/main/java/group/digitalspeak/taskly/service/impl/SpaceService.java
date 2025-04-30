@@ -50,7 +50,9 @@ public class SpaceService implements ISpaceService {
 
 	@Override
 	public void deleteSpace(UUID id) {
-		// TODO Auto-generated method stub
+		Space existingSpace = getById(id);
+
+		repository.delete(existingSpace);
 
 	}
 

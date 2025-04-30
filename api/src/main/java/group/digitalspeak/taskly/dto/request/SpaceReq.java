@@ -2,12 +2,12 @@ package group.digitalspeak.taskly.dto.request;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import group.digitalspeak.taskly.model.entity.CustomField;
 import group.digitalspeak.taskly.model.entity.Folder;
 import group.digitalspeak.taskly.model.entity.Status;
 import group.digitalspeak.taskly.model.entity.TaskList;
-import group.digitalspeak.taskly.model.entity.Workspace;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -26,7 +26,7 @@ public class SpaceReq {
 
 	private Boolean isPrivate;
 
-	private Workspace workspace;
+	private UUID workspaceId;
 
 	private List<String> enabledFeatures;
 
