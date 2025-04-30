@@ -20,7 +20,7 @@ public class FolderService implements IFolderService {
 	private FolderMapper mapper;
 
 	private Folder getById(UUID id) {
-		return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Space not found"));
+		return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Folder not found"));
 	}
 
 	@Override

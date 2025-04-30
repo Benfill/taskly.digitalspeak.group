@@ -19,7 +19,7 @@ public class TaskListService implements ITaskListService {
 	private TaskListMapper mapper;
 
 	private TaskList getById(UUID id) {
-		return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Space not found"));
+		return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Task List not found"));
 	}
 
 	@Override
