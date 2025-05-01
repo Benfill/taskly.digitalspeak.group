@@ -1,11 +1,12 @@
 package group.digitalspeak.taskly.service;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
+import group.digitalspeak.taskly.dto.request.TaskDateDto;
 import group.digitalspeak.taskly.dto.request.TaskReq;
 import group.digitalspeak.taskly.dto.response.TaskResp;
+import group.digitalspeak.taskly.model.entity.Status;
 
 public interface ITaskService {
 	TaskResp createTask(TaskReq task);
@@ -20,7 +21,7 @@ public interface ITaskService {
 
 	List<TaskResp> getSubtasks(UUID parentTaskId);
 
-	TaskResp changeTaskStatus(UUID taskId, UUID statusId);
+	TaskResp changeTaskStatus(UUID taskId, Status status);
 
 	TaskResp assignTaskToUser(UUID taskId, UUID userId);
 
@@ -28,5 +29,5 @@ public interface ITaskService {
 
 	List<TaskResp> searchTasks(String query);
 
-	List<TaskResp> getTasksWithDueDateBetween(LocalDateTime start, LocalDateTime end);
+	List<TaskResp> getTasksWithDueDateBetween(TaskDateDto dto);
 }

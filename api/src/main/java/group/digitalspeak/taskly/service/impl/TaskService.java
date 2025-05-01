@@ -1,6 +1,5 @@
 package group.digitalspeak.taskly.service.impl;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -8,12 +7,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.rest.webmvc.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
+import group.digitalspeak.taskly.dto.request.TaskDateDto;
 import group.digitalspeak.taskly.dto.request.TaskReq;
 import group.digitalspeak.taskly.dto.response.TaskResp;
 import group.digitalspeak.taskly.mapper.TaskMapper;
+import group.digitalspeak.taskly.model.entity.Status;
 import group.digitalspeak.taskly.model.entity.Task;
 import group.digitalspeak.taskly.repository.TaskRepository;
+import group.digitalspeak.taskly.service.ITagService;
 import group.digitalspeak.taskly.service.ITaskService;
+import group.digitalspeak.taskly.service.IUserService;
 
 @Service
 public class TaskService implements ITaskService {
@@ -23,6 +26,12 @@ public class TaskService implements ITaskService {
 
 	@Autowired
 	private TaskMapper mapper;
+
+	@Autowired
+	private ITagService tagService;
+
+	@Autowired
+	private IUserService userService;
 
 	private Task getById(UUID id) {
 		return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Task not found"));
@@ -64,13 +73,7 @@ public class TaskService implements ITaskService {
 
 	@Override
 	public List<TaskResp> getSubtasks(UUID parentTaskId) {
-		return mapper.entitiesToDto(repository.findBySubTask(parentTaskId))
-	}
-
-	@Override
-	public TaskResp changeTaskStatus(UUID taskId, UUID statusId) {
-		// TODO Auto-generated method stub
-		return null;
+		return mapper.entitiesToDto(repository.findBySubTask(parentTaskId));
 	}
 
 	@Override
@@ -92,7 +95,17 @@ public class TaskService implements ITaskService {
 	}
 
 	@Override
-	public List<TaskResp> getTasksWithDueDateBetween(LocalDateTime start, LocalDateTime end) {
+	public TaskResp changeTaskStatus(UUID taskId, Status status) {
+		Task task = getById(taskId);
+
+		task.setStatus(status);
+
+		return mapper.entityToDto(repository.save(task));
+
+	}
+
+	@Override
+	public List<TaskResp> getTasksWithDueDateBetween(TaskDateDto dto) {
 		// TODO Auto-generated method stub
 		return null;
 	}

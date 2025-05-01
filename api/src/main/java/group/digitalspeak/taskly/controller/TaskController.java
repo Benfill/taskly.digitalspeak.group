@@ -16,27 +16,47 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import group.digitalspeak.taskly.dto.request.TaskDateDto;
 import group.digitalspeak.taskly.dto.request.TaskReq;
 import group.digitalspeak.taskly.dto.response.TaskResp;
+import group.digitalspeak.taskly.model.entity.Status;
 import group.digitalspeak.taskly.service.ITaskService;
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/api/Tasks")
+@RequestMapping("/api/tasks")
 @Validated
 public class TaskController {
 	@Autowired
 	private ITaskService service;
 
 	@PostMapping
-	public ResponseEntity<TaskResp> createTask(@Valid @RequestBody TaskReq Task) {
-		TaskResp createdTask = service.createTask(Task);
+	public ResponseEntity<TaskResp> createTask(@Valid @RequestBody TaskReq task) {
+		TaskResp createdTask = service.createTask(task);
 		return new ResponseEntity<>(createdTask, HttpStatus.CREATED);
 	}
 
 	@PutMapping("/{id}")
-	public ResponseEntity<TaskResp> updateTask(@PathVariable UUID id, @Valid @RequestBody TaskReq Task) {
+	public ResponseEntity<TaskResp> updateTask(@PathVariable UUID id, @Valid @RequestBody Status status) {
+		TaskResp updatedTask = service.changeTaskStatus(id, status);
+		return ResponseEntity.ok(updatedTask);
+	}
+
+	@PutMapping("/status/{id}")
+	public ResponseEntity<TaskResp> updateTaskStatus(@PathVariable UUID id, @Valid @RequestBody TaskReq Task) {
 		TaskResp updatedTask = service.updateTask(id, Task);
+		return ResponseEntity.ok(updatedTask);
+	}
+
+	@PutMapping("/assign/{id}/{userID}")
+	public ResponseEntity<TaskResp> assignTaskToUser(@PathVariable UUID id, @PathVariable UUID userId) {
+		TaskResp updatedTask = service.assignTaskToUser(id, userId);
+		return ResponseEntity.ok(updatedTask);
+	}
+
+	@PutMapping("/tag/{id}/{tagId}")
+	public ResponseEntity<TaskResp> addTagToTask(@PathVariable UUID id, @PathVariable UUID TagId) {
+		TaskResp updatedTask = service.addTagToTask(id, TagId);
 		return ResponseEntity.ok(updatedTask);
 	}
 
@@ -48,19 +68,25 @@ public class TaskController {
 
 	@GetMapping("/{id}")
 	public ResponseEntity<TaskResp> getTaskById(@PathVariable UUID id) {
-		TaskResp Task = service.getTaskById(id);
-		return ResponseEntity.ok(Task);
+		TaskResp task = service.getTaskById(id);
+		return ResponseEntity.ok(task);
 	}
 
-	@GetMapping("/Task/{id}")
-	public ResponseEntity<List<TaskResp>> getAllTasksBySpace(@PathVariable UUID id) {
-		List<TaskResp> Tasks = service.getAllTasksBySpace(id);
-		return ResponseEntity.ok(Tasks);
+	@GetMapping("/list/{id}")
+	public ResponseEntity<List<TaskResp>> getAllTasksByList(@PathVariable UUID id) {
+		List<TaskResp> tasks = service.getAllTasksByList(id);
+		return ResponseEntity.ok(tasks);
 	}
 
-	@GetMapping("/space/{id}/{name}")
-	public ResponseEntity<List<TaskResp>> searchTasksBySpaceAndName(@PathVariable UUID id, @PathVariable String name) {
-		List<TaskResp> Tasks = service.getAllTasksBySpaceAndName(id, name);
-		return ResponseEntity.ok(Tasks);
+	@GetMapping("/filter/date")
+	public ResponseEntity<List<TaskResp>> searchTasksByDate(@RequestBody TaskDateDto dto) {
+		List<TaskResp> tasks = service.getTasksWithDueDateBetween(dto);
+		return ResponseEntity.ok(tasks);
+	}
+
+	@GetMapping("/search/{query}")
+	public ResponseEntity<List<TaskResp>> searchTasksBySpaceAndName(@PathVariable String query) {
+		List<TaskResp> tasks = service.searchTasks(query);
+		return ResponseEntity.ok(tasks);
 	}
 }
