@@ -54,6 +54,12 @@ public class TaskController {
 		return ResponseEntity.ok(updatedTask);
 	}
 
+	@PutMapping("/assign/{id}/{userID}")
+	public ResponseEntity<TaskResp> UanssignTaskToUser(@PathVariable UUID id, @PathVariable UUID userId) {
+		TaskResp updatedTask = service.unassignTaskFromUser(id, userId);
+		return ResponseEntity.ok(updatedTask);
+	}
+
 	@PutMapping("/tag/{id}/{tagId}")
 	public ResponseEntity<TaskResp> addTagToTask(@PathVariable UUID id, @PathVariable UUID TagId) {
 		TaskResp updatedTask = service.addTagToTask(id, TagId);

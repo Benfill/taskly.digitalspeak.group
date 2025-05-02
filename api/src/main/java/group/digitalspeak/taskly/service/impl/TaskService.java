@@ -2,6 +2,7 @@ package group.digitalspeak.taskly.service.impl;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.rest.webmvc.ResourceNotFoundException;
@@ -12,11 +13,15 @@ import group.digitalspeak.taskly.dto.request.TaskReq;
 import group.digitalspeak.taskly.dto.response.TaskResp;
 import group.digitalspeak.taskly.mapper.TaskMapper;
 import group.digitalspeak.taskly.model.entity.Status;
+import group.digitalspeak.taskly.model.entity.Tag;
 import group.digitalspeak.taskly.model.entity.Task;
+import group.digitalspeak.taskly.model.entity.User;
 import group.digitalspeak.taskly.repository.TaskRepository;
 import group.digitalspeak.taskly.service.ITagService;
+import group.digitalspeak.taskly.service.ITaskListService;
 import group.digitalspeak.taskly.service.ITaskService;
 import group.digitalspeak.taskly.service.IUserService;
+import jakarta.validation.ValidationException;
 
 @Service
 public class TaskService implements ITaskService {
@@ -33,13 +38,31 @@ public class TaskService implements ITaskService {
 	@Autowired
 	private IUserService userService;
 
+	@Autowired
+	private ITaskListService taskListService;
+
 	private Task getById(UUID id) {
 		return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Task not found"));
 	}
 
 	@Override
-	public TaskResp createTask(TaskReq task) {
-		return mapper.entityToDto(repository.save(mapper.dtoToEntity(task)));
+	public TaskResp createTask(TaskReq dto) {
+		Task parent;
+		Task neTwask = mapper.dtoToEntity(dto);
+
+		if (dto.getTaskListId() == null) {
+			throw new ValidationException("Task list id is required");
+		}
+		if (dto.getParentId() != null) {
+			parent = getById(dto.getParentId());
+			neTwask.setParent(parent);
+		}
+
+		parent = getById(dto.getParentId());
+		neTwask.setParent(parent);
+
+		return mapper.entityToDto(neTwask);
+
 	}
 
 	@Override
@@ -78,20 +101,52 @@ public class TaskService implements ITaskService {
 
 	@Override
 	public TaskResp assignTaskToUser(UUID taskId, UUID userId) {
-		// TODO Auto-generated method stub
-		return null;
+		User user = userService.getUserById(userId);
+		Task task = getById(taskId);
+
+		List<User> assignees = task.getAssignees().stream().filter(u -> !u.getId().equals(user.getId()))
+				.collect(Collectors.toList());
+
+		task.setAssignees(assignees);
+
+		assignees.add(user);
+		Task updatedTask = repository.save(task);
+		return mapper.entityToDto(updatedTask);
+	}
+
+	@Override
+	public TaskResp unassignTaskFromUser(UUID taskId, UUID userId) {
+		User user = userService.getUserById(userId);
+		Task task = getById(taskId);
+
+		List<User> assignees = task.getAssignees().stream().filter(u -> !u.getId().equals(user.getId()))
+				.collect(Collectors.toList());
+
+		task.setAssignees(assignees);
+		Task updatedTask = repository.save(task);
+		return mapper.entityToDto(updatedTask);
 	}
 
 	@Override
 	public TaskResp addTagToTask(UUID taskId, UUID tagId) {
-		// TODO Auto-generated method stub
-		return null;
+
+		Task task = getById(taskId);
+		Tag tag = tagService.getById(tagId);
+
+		List<Tag> tags = task.getTags();
+
+		tags = task.getTags().stream().filter(u -> !u.getId().equals(tagId)).collect(Collectors.toList());
+
+		tags.add(tag);
+		task.setTags(tags);
+
+		return mapper.entityToDto((repository.save(task)));
+
 	}
 
 	@Override
 	public List<TaskResp> searchTasks(String query) {
-		// TODO Auto-generated method stub
-		return null;
+		return mapper.entitiesToDto(repository.findByNameContainingIgnoreCase(query));
 	}
 
 	@Override
@@ -106,8 +161,7 @@ public class TaskService implements ITaskService {
 
 	@Override
 	public List<TaskResp> getTasksWithDueDateBetween(TaskDateDto dto) {
-		// TODO Auto-generated method stub
-		return null;
+		return mapper.entitiesToDto(repository.findByDueDateBetween(dto.getStart(), dto.getEnd()));
 	}
 
 }

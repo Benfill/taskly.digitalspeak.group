@@ -3,19 +3,24 @@ package group.digitalspeak.taskly.service;
 import java.util.List;
 import java.util.UUID;
 
+import group.digitalspeak.taskly.dto.request.TagReq;
+import group.digitalspeak.taskly.dto.response.TagResp;
 import group.digitalspeak.taskly.model.entity.Tag;
-import group.digitalspeak.taskly.model.entity.Task;
 
 public interface ITagService {
-	Tag createTag(UUID spaceId, Tag tag);
+	TagResp createTag(TagReq tag);
 
-	Tag updateTag(UUID id, Tag tag);
+	TagResp updateTag(UUID id, TagReq tag);
 
 	void deleteTag(UUID id);
 
-	Tag getTagById(UUID id);
+	TagResp getTagById(UUID id);
 
-	List<Tag> getAllTagsBySpace(UUID spaceId);
+	List<TagResp> getBySpaceId(UUID spaceId);
 
-	List<Task> getTasksWithTag(UUID tagId);
+	List<TagResp> getByNameContainingIgnoreCase(String name);
+
+	List<TagResp> getBySpaceIdAndNameContainingIgnoreCase(UUID spaceId, String name);
+
+	Tag getById(UUID id);
 }

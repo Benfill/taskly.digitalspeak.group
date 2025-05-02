@@ -30,4 +30,6 @@ public interface ITaskService {
 	List<TaskResp> searchTasks(String query);
 
 	List<TaskResp> getTasksWithDueDateBetween(TaskDateDto dto);
+
+	TaskResp unassignTaskFromUser(UUID taskId, UUID userId);
 }
