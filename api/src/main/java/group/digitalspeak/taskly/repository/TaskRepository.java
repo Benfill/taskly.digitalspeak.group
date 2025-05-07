@@ -19,7 +19,7 @@ public interface TaskRepository extends JpaRepository<Task, UUID> {
 	@Query("SELECT t FROM Task t WHERE t.parent.id = :parentId")
 	List<Task> findByParentId(@Param("parentId") UUID parentId);
 
-//	List<Task> findBySubTask(UUID subId);
+	Task findBySubtasksId(UUID subtaskId);
 
 	List<Task> findByNameContainingIgnoreCase(String name);
 

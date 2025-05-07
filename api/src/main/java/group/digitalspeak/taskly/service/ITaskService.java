@@ -19,8 +19,6 @@ public interface ITaskService {
 
 	List<TaskResp> getAllTasksByList(UUID listId);
 
-	List<TaskResp> getSubtasks(UUID parentTaskId);
-
 	TaskResp changeTaskStatus(UUID taskId, Status status);
 
 	TaskResp assignTaskToUser(UUID taskId, UUID userId);
@@ -32,4 +30,6 @@ public interface ITaskService {
 	List<TaskResp> getTasksWithDueDateBetween(TaskDateDto dto);
 
 	TaskResp unassignTaskFromUser(UUID taskId, UUID userId);
+
+	TaskResp getSubtask(UUID parentTaskId);
 }

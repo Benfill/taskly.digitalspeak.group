@@ -43,26 +43,26 @@ public class TaskController {
 	}
 
 	@PutMapping("/status/{id}")
-	public ResponseEntity<TaskResp> updateTaskStatus(@PathVariable UUID id, @Valid @RequestBody TaskReq Task) {
-		TaskResp updatedTask = service.updateTask(id, Task);
+	public ResponseEntity<TaskResp> updateTaskStatus(@PathVariable UUID id, @Valid @RequestBody TaskReq task) {
+		TaskResp updatedTask = service.updateTask(id, task);
 		return ResponseEntity.ok(updatedTask);
 	}
 
-	@PutMapping("/assign/{id}/{userID}")
+	@PutMapping("/assign/{id}/{userId}")
 	public ResponseEntity<TaskResp> assignTaskToUser(@PathVariable UUID id, @PathVariable UUID userId) {
 		TaskResp updatedTask = service.assignTaskToUser(id, userId);
 		return ResponseEntity.ok(updatedTask);
 	}
 
-	@PutMapping("/assign/{id}/{userID}")
-	public ResponseEntity<TaskResp> UanssignTaskToUser(@PathVariable UUID id, @PathVariable UUID userId) {
+	@PutMapping("/unassign/{id}/{userId}")
+	public ResponseEntity<TaskResp> unassignTaskFromUser(@PathVariable UUID id, @PathVariable UUID userId) {
 		TaskResp updatedTask = service.unassignTaskFromUser(id, userId);
 		return ResponseEntity.ok(updatedTask);
 	}
 
 	@PutMapping("/tag/{id}/{tagId}")
-	public ResponseEntity<TaskResp> addTagToTask(@PathVariable UUID id, @PathVariable UUID TagId) {
-		TaskResp updatedTask = service.addTagToTask(id, TagId);
+	public ResponseEntity<TaskResp> addTagToTask(@PathVariable UUID id, @PathVariable UUID tagId) {
+		TaskResp updatedTask = service.addTagToTask(id, tagId);
 		return ResponseEntity.ok(updatedTask);
 	}
 

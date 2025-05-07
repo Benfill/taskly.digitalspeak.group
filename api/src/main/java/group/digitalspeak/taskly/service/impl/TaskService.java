@@ -95,9 +95,9 @@ public class TaskService implements ITaskService {
 	}
 
 	@Override
-	public List<TaskResp> getSubtasks(UUID parentTaskId) {
-//		return mapper.entitiesToDto(repository.findBySubTask(parentTaskId));
-		return null;
+	public TaskResp getSubtask(UUID parentTaskId) {
+		return mapper.entityToDto(repository.findBySubtasksId(parentTaskId));
+
 	}
 
 	@Override
