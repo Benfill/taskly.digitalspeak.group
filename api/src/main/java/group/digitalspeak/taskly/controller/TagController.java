@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import group.digitalspeak.taskly.dto.request.TagReq;
@@ -22,21 +23,21 @@ import group.digitalspeak.taskly.service.ITagService;
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/api/spaces")
+@RequestMapping("/api/tags")
 @Validated
 public class TagController {
 	@Autowired
 	private ITagService service;
 
 	@PostMapping
-	public ResponseEntity<TagResp> createTag(@Valid @RequestBody TagReq space) {
-		TagResp createdTag = service.createTag(space);
+	public ResponseEntity<TagResp> createTag(@Valid @RequestBody TagReq tag) {
+		TagResp createdTag = service.createTag(tag);
 		return new ResponseEntity<>(createdTag, HttpStatus.CREATED);
 	}
 
 	@PutMapping("/{id}")
-	public ResponseEntity<TagResp> updateTag(@PathVariable UUID id, @Valid @RequestBody TagReq space) {
-		TagResp updatedTag = service.updateTag(id, space);
+	public ResponseEntity<TagResp> updateTag(@PathVariable UUID id, @Valid @RequestBody TagReq tag) {
+		TagResp updatedTag = service.updateTag(id, tag);
 		return ResponseEntity.ok(updatedTag);
 	}
 
@@ -46,27 +47,21 @@ public class TagController {
 		return ResponseEntity.noContent().build();
 	}
 
-	@GetMapping("/space/{id}")
-	public ResponseEntity<TagResp> getTagById(@PathVariable UUID spaceId) {
-		TagResp tag = service.getTagById(spaceId);
+	@GetMapping("/{id}")
+	public ResponseEntity<TagResp> getTagById(@PathVariable UUID id) {
+		TagResp tag = service.getTagById(id);
 		return ResponseEntity.ok(tag);
 	}
 
-	@GetMapping("/space/{id}")
-	public ResponseEntity<List<TagResp>> getTasksBySpace(@PathVariable UUID spaceId) {
+	@GetMapping("/space/{spaceId}")
+	public ResponseEntity<List<TagResp>> getTagsBySpace(@PathVariable UUID spaceId) {
 		List<TagResp> tags = service.getBySpaceId(spaceId);
 		return ResponseEntity.ok(tags);
 	}
 
-	@GetMapping("/workspace/{id}")
-	public ResponseEntity<List<TagResp>> getBySpaceAndName(@PathVariable UUID spaceId, @PathVariable String name) {
+	@GetMapping("/search")
+	public ResponseEntity<List<TagResp>> getBySpaceAndName(@RequestParam UUID spaceId, @RequestParam String name) {
 		List<TagResp> tags = service.getBySpaceIdAndNameContainingIgnoreCase(spaceId, name);
 		return ResponseEntity.ok(tags);
-	}
-
-	@GetMapping("/details/{id}")
-	public ResponseEntity<TagResp> getagsById(@PathVariable UUID id) {
-		TagResp tag = service.getTagById(id);
-		return ResponseEntity.ok(tag);
 	}
 }
