@@ -1,23 +1,33 @@
 server:
-  port: ${SERVER_PORT:8080}  # Default to 8080 if not set
+  port: ${PORT:8081}
 
 spring:
   datasource:
-    url: ${SPRING_DATASOURCE_URL}
-    username: ${SPRING_DATASOURCE_USERNAME}
-    password: ${SPRING_DATASOURCE_PASSWORD}
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/tasklydb}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:password}
+    hikari:
+      ssl: ${DB_SSL:false}
+      ssl-mode: ${DB_SSL_MODE:prefer}
   jpa:
     hibernate:
-      ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO:update}
-    show-sql: ${SPRING_JPA_SHOW_SQL:true}
+      ddl-auto: ${HIBERNATE_DDL_AUTO:update}
+    show-sql: true
     properties:
       hibernate:
-        format_sql: ${SPRING_JPA_PROPERTIES_HIBERNATE_FORMAT_SQL:true}
+        dialect: ${HIBERNATE_DIALECT:org.hibernate.dialect.PostgreSQLDialect}
+        format_sql: true
 
-jwt:
-  secret: ${JWT_SECRET}
-  expiration: ${JWT_EXPIRATION:86400}  # Default to 86400 (24h) if not set
-
+# JWT Configuration
 auth:
-  enable-2fa: ${AUTH_ENABLE_2FA:true}  # Default to true if not set
-  enable-email-verification: ${AUTH_ENABLE_EMAIL_VERIFICATION:false}  # Default to false
+  jwt:
+    secret: ${JWT_SIGNING_KEY}
+    expiration: ${JWT_TOKEN_VALIDITY:86400000}
+
+logging:
+  level:
+    com:
+      service:
+        auth: ${LOGGING_LEVEL_AUTH:DEBUG}
+    org:
+      springframework: ${LOGGING_LEVEL_SPRINGFRAMEWORK:INFO}

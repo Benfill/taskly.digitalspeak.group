@@ -1,40 +1,50 @@
 server:
-  port: ${PORT:8080}
+  port: 8088
 
 spring:
   jpa:
     properties:
       hibernate:
-        dialect: ${HIBERNATE_DIALECT}
+        dialect: ${HIBERNATE_DIALECT:org.hibernate.dialect.PostgreSQLDialect}
     hibernate:
-      ddl-auto: ${HIBERNATE_DDL_AUTO}
+      ddl-auto: ${HIBERNATE_DDL_AUTO:update}
+    show-sql: true
 
   security:
     user:
-      password: ${SPRING_SECURITY_USER_PASSWORD}
+      password: ${SPRING_SECURITY_USER_PASSWORD:password}
   datasource:
-    url: ${DB_URL}
-    username: ${DB_USERNAME}
-    password: ${DB_PASSWORD}
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/taskly}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
     hikari:
-      ssl: "true"
-      ssl-mode: require
+      ssl: ${DB_SSL:false}
+      ssl-mode: ${DB_SSL_MODE:prefer}
+
+# Auth service properties
+app:
+  jwt:
+    secret: ${JWT_SIGNING_KEY:your-256-bit-secret}
+    expiration: ${JWT_TOKEN_VALIDITY:86400000}
+  auth:
+    service:
+      url: ${AUTH_SERVICE_URL:http://localhost:8081}
 
 jwt:
   header:
-    string: ${JWT_HEADER_STRING}
+    string: ${JWT_HEADER_STRING:Authorization}
   signing:
-    key: ${JWT_SIGNING_KEY}
+    key: ${JWT_SIGNING_KEY:your-256-bit-secret}
   authorities:
-    key: ${JWT_AUTHORITIES_KEY}
+    key: ${JWT_AUTHORITIES_KEY:roles}
   token:
-    validity: ${JWT_TOKEN_VALIDITY}
+    validity: ${JWT_TOKEN_VALIDITY:86400000}
 
 logging:
   level:
     group:
       digitalspeak:
         taskly:
-          security: ${LOGGING_LEVEL_SECURITY}
+          security: ${LOGGING_LEVEL_SECURITY:DEBUG}
     org:
-      springframework: ${LOGGING_LEVEL_SPRINGFRAMEWORK}
+      springframework: ${LOGGING_LEVEL_SPRINGFRAMEWORK:INFO}

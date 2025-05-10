@@ -21,4 +21,5 @@ public interface ApplicationRepository extends JpaRepository<Application, UUID> 
 	Optional<Application> findByNameWithRoles(String name);
 
 	boolean existsByName(String name);
+
 }

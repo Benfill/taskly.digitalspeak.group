@@ -1,10 +1,14 @@
 package group.digitalspeak.taskly.model.entity;
 
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -26,7 +30,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @Entity
 @Table(name = "users")
-public class User extends BaseEntity {
+public class User extends BaseEntity implements UserDetails {
 	@Column(name = "email", nullable = false, unique = true)
 	@NotBlank(message = "email is required")
 	@Email(message = "invalid email format")
@@ -35,18 +39,32 @@ public class User extends BaseEntity {
 	@Column(name = "username", unique = true)
 	private String username;
 
-	@Column(name = "full_name")
-	private String fullName;
+	@NotBlank(message = "first name is required")
+	@Column(name = "first_name")
+	private String firstName;
+	@Column(name = "last_name")
+	private String lastName;
 
+	// Map to profile_picture_url in auth service
 	@Column(name = "profile_picture")
-	private String profilePicture;
+	private String profilePictureUrl;
 
-	@Column(name = "password_hash", nullable = false)
+	@Column(name = "password", nullable = false)
 	@NotBlank(message = "password is required")
-	private String passwordHash;
+	private String password;
 
 	@Column(name = "is_verified")
-	private Boolean isVerified;
+	private boolean isVerified;
+
+	// Authentication fields
+	@Column(name = "enabled")
+	private boolean enabled = true;
+
+	@Column(name = "using_2fa")
+	private boolean using2FA = false;
+
+	@Column(name = "secret_2fa")
+	private String secret2FA;
 
 	@JdbcTypeCode(SqlTypes.JSON)
 	@Column(name = "preferences", columnDefinition = "json")
@@ -54,4 +72,35 @@ public class User extends BaseEntity {
 
 	@OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
 	private List<WorkspaceMember> workspaceMemberships;
+
+	// UserDetails implementation
+	@Override
+	public Collection<? extends GrantedAuthority> getAuthorities() {
+		return Collections.emptyList();
+	}
+
+	@Override
+	public String getUsername() {
+		return this.email;
+	}
+
+	@Override
+	public boolean isAccountNonExpired() {
+		return true;
+	}
+
+	@Override
+	public boolean isAccountNonLocked() {
+		return true;
+	}
+
+	@Override
+	public boolean isCredentialsNonExpired() {
+		return true;
+	}
+
+	@Override
+	public boolean isEnabled() {
+		return this.enabled;
+	}
 }
