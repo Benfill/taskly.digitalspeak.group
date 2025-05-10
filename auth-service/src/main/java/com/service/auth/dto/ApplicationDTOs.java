@@ -17,9 +17,20 @@ public class ApplicationDTOs {
 	@NoArgsConstructor
 	@AllArgsConstructor
 	public static class CreateRequest {
-		@NotBlank
+		@NotBlank(message = "Application name is required")
+		private String name;
+
+		private String description;
+	}
+
+	@Data
+	@Builder
+	@NoArgsConstructor
+	@AllArgsConstructor
+	public static class UpdateRequest {
 		private String name;
 		private String description;
+		private Boolean active;
 	}
 
 	@Data
@@ -30,9 +41,9 @@ public class ApplicationDTOs {
 		private UUID id;
 		private String name;
 		private String description;
-		private String apiKey;
 		private boolean active;
 		private Instant createdAt;
+		private Instant updatedAt;
 		private Set<RoleDTOs.SimpleResponse> roles;
 	}
 
@@ -42,14 +53,5 @@ public class ApplicationDTOs {
 	@AllArgsConstructor
 	public static class ApiKeyResponse {
 		private String apiKey;
-	}
-
-	@Data
-	@Builder
-	@NoArgsConstructor
-	@AllArgsConstructor
-	public static class UpdateRequest {
-		private String description;
-		private Boolean active;
 	}
 }

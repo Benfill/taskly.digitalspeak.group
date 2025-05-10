@@ -1,6 +1,7 @@
 package com.service.auth.service.impl;
 
 import java.util.Date;
+import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -36,7 +37,10 @@ public class AuthService implements IAuthService {
 				.authenticate(new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword()));
 		SecurityContextHolder.getContext().setAuthentication(authentication);
 
-		String token = jwtTokenProvider.generateToken(authentication);
+		// Use a default application ID or get it from the request if available
+		UUID applicationId = request.getApplicationId() != null ? request.getApplicationId()
+				: UUID.fromString("00000000-0000-0000-0000-000000000000");
+		String token = jwtTokenProvider.generateToken(authentication, applicationId);
 		Date expiration = jwtTokenProvider.getExpirationDateFromToken(token);
 
 		return AuthDTOs.AuthResponse.builder().token(token).expiresAt(expiration.toInstant()).build();
@@ -44,9 +48,10 @@ public class AuthService implements IAuthService {
 
 	@Override
 	public AuthDTOs.UserResponse registerUser(AuthDTOs.RegisterRequest request) {
-		User user = userMapper.toEntity(request);
-		user.setPassword(passwordEncoder.encode(user.getPassword()));
+		User user = User.builder().email(request.getEmail()).password(passwordEncoder.encode(request.getPassword()))
+				.firstName(request.getFirstName()).lastName(request.getLastName()).enabled(true).build();
+
 		User savedUser = userRepository.save(user);
-		return userMapper.toDto(savedUser);
+		return userMapper.toAuthResponseDto(savedUser);
 	}
 }

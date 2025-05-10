@@ -7,7 +7,6 @@ import org.mapstruct.BeanMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
-import org.mapstruct.Named;
 import org.mapstruct.NullValuePropertyMappingStrategy;
 
 import com.service.auth.dto.ApplicationDTOs;
@@ -26,19 +25,17 @@ public interface ApplicationMapper {
 	@Mapping(target = "roles", ignore = true)
 	Application toEntity(ApplicationDTOs.CreateRequest dto);
 
-	@Mapping(target = "roles", source = "roles", qualifiedByName = "mapRoles")
+	@Mapping(target = "roles", expression = "java(mapRolesToSimpleResponses(entity.getRoles()))")
 	ApplicationDTOs.Response toDto(Application entity);
-
-	@Named("mapRoles")
-	default Set<RoleDTOs.SimpleResponse> mapRoles(Set<Role> roles) {
-		if (roles == null) {
-			return Set.of();
-		}
-		return roles.stream()
-				.map(role -> new RoleDTOs.SimpleResponse(role.getId(), role.getName(), role.getDescription()))
-				.collect(Collectors.toSet());
-	}
 
 	@BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
 	void updateFromDto(ApplicationDTOs.UpdateRequest dto, @MappingTarget Application entity);
+
+	default Set<RoleDTOs.SimpleResponse> mapRolesToSimpleResponses(Set<Role> roles) {
+		if (roles == null) {
+			return null;
+		}
+		return roles.stream().map(role -> RoleDTOs.SimpleResponse.builder().id(role.getId()).name(role.getName())
+				.description(role.getDescription()).build()).collect(Collectors.toSet());
+	}
 }

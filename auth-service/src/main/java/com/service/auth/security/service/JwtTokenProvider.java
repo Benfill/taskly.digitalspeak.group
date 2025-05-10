@@ -1,75 +1,75 @@
 package com.service.auth.security.service;
 
+import java.security.Key;
 import java.util.Date;
 import java.util.UUID;
-import java.util.logging.Logger;
-
-import javax.crypto.SecretKey;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
-import org.springframework.stereotype.Component;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.stereotype.Service;
 
 import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.ExpiredJwtException;
-import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.MalformedJwtException;
 import io.jsonwebtoken.SignatureAlgorithm;
-import io.jsonwebtoken.UnsupportedJwtException;
-import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
-import io.jsonwebtoken.security.SignatureException;
 
-@Component
+@Service
 public class JwtTokenProvider {
-	private static final Logger logger = Logger.getLogger(JwtTokenProvider.class.getName());
 
-	@Value("${app.jwt.secret}")
+	@Value("${auth.jwt.secret}")
 	private String jwtSecret;
 
-	@Value("${app.jwt.expiration}")
-	private long jwtExpiration;
+	@Value("${auth.jwt.expiration}")
+	private long jwtExpirationMs;
 
-	private SecretKey getSigningKey() {
-		byte[] keyBytes = Decoders.BASE64.decode(jwtSecret);
-		return Keys.hmacShaKeyFor(keyBytes);
-	}
-
-	// In JwtTokenProvider.java
 	public String generateToken(Authentication authentication, UUID applicationId) {
+		String authorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority)
+				.collect(Collectors.joining(","));
+
 		return Jwts.builder().setSubject(authentication.getName()).claim("appId", applicationId.toString())
-				// ... other claims
-				.signWith(getSigningKey(), SignatureAlgorithm.HS512).compact();
-	}
-
-	public String getUsernameFromToken(String token) {
-		Claims claims = Jwts.parser().verifyWith(getSigningKey()).build().parseSignedClaims(token).getPayload();
-		return claims.getSubject();
-	}
-
-	public Date getExpirationDateFromToken(String token) {
-		Claims claims = Jwts.parser().verifyWith(getSigningKey()).build().parseSignedClaims(token).getPayload();
-		return claims.getExpiration();
+				.claim("auth", authorities).setIssuedAt(new Date())
+				.setExpiration(new Date((new Date()).getTime() + jwtExpirationMs))
+				.signWith(getSigningKey(), SignatureAlgorithm.HS256).compact();
 	}
 
 	public boolean validateToken(String token) {
 		try {
-			Jwts.parser().verifyWith(getSigningKey()).build().parseSignedClaims(token);
+			Jwts.parserBuilder().setSigningKey(getSigningKey()).build().parseClaimsJws(token);
 			return true;
-		} catch (SignatureException ex) {
-			logger.warning("Invalid JWT signature: " + ex.getMessage());
-		} catch (MalformedJwtException ex) {
-			logger.warning("Invalid JWT token: " + ex.getMessage());
-		} catch (ExpiredJwtException ex) {
-			logger.warning("Expired JWT token: " + ex.getMessage());
-		} catch (UnsupportedJwtException ex) {
-			logger.warning("Unsupported JWT token: " + ex.getMessage());
-		} catch (IllegalArgumentException ex) {
-			logger.warning("JWT claims string is empty: " + ex.getMessage());
-		} catch (JwtException ex) {
-			logger.warning("JWT validation failed: " + ex.getMessage());
+		} catch (Exception e) {
+			// Log token validation error
 		}
 		return false;
+	}
+
+	public String getEmailFromToken(String token) {
+		return extractClaim(token, Claims::getSubject);
+	}
+
+	public Date getExpirationDateFromToken(String token) {
+		return extractClaim(token, Claims::getExpiration);
+	}
+
+	public UUID getApplicationIdFromToken(String token) {
+		Claims claims = extractAllClaims(token);
+		return UUID.fromString(claims.get("appId", String.class));
+	}
+
+	private <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {
+		final Claims claims = extractAllClaims(token);
+		return claimsResolver.apply(claims);
+	}
+
+	private Claims extractAllClaims(String token) {
+		return Jwts.parserBuilder().setSigningKey(getSigningKey()).build().parseClaimsJws(token).getBody();
+	}
+
+	private Key getSigningKey() {
+		// Ensure secret is properly base64 encoded
+		byte[] keyBytes = java.util.Base64.getDecoder().decode(jwtSecret);
+		return Keys.hmacShaKeyFor(keyBytes);
 	}
 }

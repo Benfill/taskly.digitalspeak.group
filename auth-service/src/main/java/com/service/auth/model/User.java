@@ -18,6 +18,8 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -40,17 +42,39 @@ public class User implements UserDetails {
 	@UuidGenerator
 	private UUID id;
 
-	@Column(nullable = false, unique = true)
+	@Column(name = "email", nullable = false, unique = true)
+	@NotBlank(message = "email is required")
+	@Email(message = "invalid email format")
 	private String email;
 
-	@Column(nullable = false)
+	@Column(name = "username", unique = true)
+	private String username;
+
+	@NotBlank(message = "first name is required")
+	@Column(name = "first_name")
+	private String firstName;
+	@Column(name = "last_name")
+	private String lastName;
+
+	// Map to profile_picture_url in auth service
+	@Column(name = "profile_picture")
+	private String profilePictureUrl;
+
+	@Column(name = "password", nullable = false)
+	@NotBlank(message = "password is required")
 	private String password;
 
-	private String firstName;
-	private String lastName;
-	private String profilePictureUrl;
+	@Column(name = "is_verified")
+	private boolean isVerified;
+
+	// Authentication fields
+	@Column(name = "enabled")
 	private boolean enabled = true;
+
+	@Column(name = "using_2fa")
 	private boolean using2FA = false;
+
+	@Column(name = "secret_2fa")
 	private String secret2FA;
 
 	@Column(updatable = false)
