@@ -31,3 +31,8 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### DotEnv ###
+.env
+
+/.apt_generated_tests/

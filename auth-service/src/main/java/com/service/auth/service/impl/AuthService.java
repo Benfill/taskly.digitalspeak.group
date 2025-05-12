@@ -8,6 +8,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -37,9 +38,9 @@ public class AuthService implements IAuthService {
 				.authenticate(new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword()));
 		SecurityContextHolder.getContext().setAuthentication(authentication);
 
-		// Use a default application ID or get it from the request if available
 		UUID applicationId = request.getApplicationId() != null ? request.getApplicationId()
 				: UUID.fromString("00000000-0000-0000-0000-000000000000");
+
 		String token = jwtTokenProvider.generateToken(authentication, applicationId);
 		Date expiration = jwtTokenProvider.getExpirationDateFromToken(token);
 
@@ -53,5 +54,29 @@ public class AuthService implements IAuthService {
 
 		User savedUser = userRepository.save(user);
 		return userMapper.toAuthResponseDto(savedUser);
+	}
+
+	@Override
+	public void requestPasswordReset(String email) {
+
+	}
+
+	@Override
+	public void resetPassword(String token, String newPassword) {
+
+	}
+
+	@Override
+	public UUID getCurrentUserId() {
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		if (authentication == null || !authentication.isAuthenticated()) {
+			throw new IllegalStateException("No authenticated user found");
+		}
+
+		String email = authentication.getName();
+		User user = userRepository.findByEmail(email)
+				.orElseThrow(() -> new UsernameNotFoundException("User not found with email: " + email));
+
+		return user.getId();
 	}
 }

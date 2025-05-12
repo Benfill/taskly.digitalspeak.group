@@ -57,4 +57,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
 		return new ResponseEntity<>(errorResponse, status);
 	}
+
+	@ExceptionHandler(AuthenticationException.class)
+	public ResponseEntity<Object> handleAuthenticationException(AuthenticationException ex, WebRequest request) {
+		return buildErrorResponse(ex.getMessage(), HttpStatus.UNAUTHORIZED, request);
+	}
+
+	@ExceptionHandler(ServiceException.class)
+	public ResponseEntity<Object> handleServiceException(ServiceException ex, WebRequest request) {
+		return buildErrorResponse(ex.getMessage(), HttpStatus.SERVICE_UNAVAILABLE, request);
+	}
 }
