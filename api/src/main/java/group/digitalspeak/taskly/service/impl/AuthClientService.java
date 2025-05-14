@@ -7,6 +7,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -14,7 +15,11 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestTemplate;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import group.digitalspeak.taskly.dto.auth.AuthResponseDTO;
 import group.digitalspeak.taskly.dto.auth.RegisterRequestDTO;
@@ -63,9 +68,25 @@ public class AuthClientService implements IAuthClientService {
 			HttpEntity<RegisterRequestDTO> request = new HttpEntity<>(registerRequest, headers);
 
 			return restTemplate.postForObject(authServiceUrl + "/api/auth/register", request, UserResponseDTO.class);
-		} catch (HttpClientErrorException ex) {
-			logger.error("Registration failed: {}", ex.getResponseBodyAsString());
-			throw new ServiceException("Registration failed, please check your information");
+		} catch (DataIntegrityViolationException e) {
+			logger.error("Duplicate email registration attempt: {}", registerRequest.getEmail());
+			throw new ServiceException("Email already exists or other constraint violation.");
+		} catch (HttpClientErrorException | HttpServerErrorException ex) {
+
+			String errorBody = ex.getResponseBodyAsString();
+			logger.error("Registration failed: {}", errorBody);
+
+			// Try extracting the "message" from the JSON response
+			String errorMessage = "Registration failed";
+			try {
+				ObjectMapper mapper = new ObjectMapper();
+				JsonNode root = mapper.readTree(errorBody);
+				errorMessage = root.path("message").asText("Registration failed");
+			} catch (Exception parseEx) {
+				logger.warn("Failed to parse error message", parseEx);
+			}
+
+			throw new ServiceException(errorMessage);
 		} catch (Exception ex) {
 			logger.error("An error occurred during registration", ex);
 			throw new ServiceException("Registration service unavailable");

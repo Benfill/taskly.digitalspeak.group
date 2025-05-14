@@ -48,4 +48,11 @@ public class Folder extends BaseEntity {
 	@JdbcTypeCode(SqlTypes.JSON)
 	@Column(name = "settings", columnDefinition = "json")
 	private Map<String, Object> settings;
+
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "parent_id", nullable = true)
+	private Folder parent;
+
+	@OneToMany(mappedBy = "parent", cascade = CascadeType.ALL)
+	private List<Folder> subfolders;
 }
