@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -76,6 +77,17 @@ public class GlobalExceptionHandler {
 				HttpStatus.BAD_REQUEST.value(), "Validation Failed", "Input validation failed",
 				request.getDescription(false), errors);
 		return new ResponseEntity<>(errorDetails, HttpStatus.BAD_REQUEST);
+	}
+
+	@ExceptionHandler(DataIntegrityViolationException.class)
+	public ResponseEntity<ErrorDetails> handleDataIntegrityViolationException(DataIntegrityViolationException ex,
+			WebRequest request) {
+		String message = "Duplicate entry: email already exists or other constraint violation.";
+
+		ErrorDetails errorDetails = new ErrorDetails(LocalDateTime.now(), HttpStatus.CONFLICT.value(),
+				"Data Integrity Violation", message, request.getDescription(false));
+
+		return new ResponseEntity<>(errorDetails, HttpStatus.CONFLICT);
 	}
 
 	@ExceptionHandler(Exception.class)
