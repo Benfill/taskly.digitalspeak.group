@@ -19,4 +19,5 @@ public class FolderReq {
 	private Boolean isHidden;
 	private UUID spaceId;
 	private Map<String, Object> settings;
+	private UUID parentId;
 }
