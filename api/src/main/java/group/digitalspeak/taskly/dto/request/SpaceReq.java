@@ -26,6 +26,7 @@ public class SpaceReq {
 
 	private Boolean isPrivate;
 
+	@NotNull(message = "workspace id is required")
 	private UUID workspaceId;
 
 	private List<String> enabledFeatures;
