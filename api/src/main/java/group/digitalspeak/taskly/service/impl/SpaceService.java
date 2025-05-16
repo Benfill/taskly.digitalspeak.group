@@ -13,6 +13,7 @@ import group.digitalspeak.taskly.mapper.SpaceMapper;
 import group.digitalspeak.taskly.model.entity.Space;
 import group.digitalspeak.taskly.repository.SpaceRepository;
 import group.digitalspeak.taskly.service.ISpaceService;
+import group.digitalspeak.taskly.service.IWorkspaceService;
 
 @Service
 public class SpaceService implements ISpaceService {
@@ -21,6 +22,8 @@ public class SpaceService implements ISpaceService {
 	private SpaceRepository repository;
 	@Autowired
 	private SpaceMapper mapper;
+	@Autowired
+	private IWorkspaceService workspaceService;
 
 	@Override
 	public Space getById(UUID id) {
@@ -29,6 +32,7 @@ public class SpaceService implements ISpaceService {
 
 	@Override
 	public SpaceResp createSpace(SpaceReq dto) {
+//		Workspace workspace = workspaceService.get
 		Space space = mapper.dtoToEntity(dto);
 		return mapper.entityToDto(repository.save(space));
 

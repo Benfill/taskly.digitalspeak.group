@@ -10,7 +10,6 @@ import group.digitalspeak.taskly.model.entity.Workspace;
 import group.digitalspeak.taskly.model.entity.enums.WorkspaceRole;
 import group.digitalspeak.taskly.repository.WorkspaceMemberRepository;
 import group.digitalspeak.taskly.service.IAuthClientService;
-import jakarta.servlet.ServletRequest;
 import jakarta.validation.ValidationException;
 
 @Component
@@ -36,8 +35,8 @@ public class WorkspaceValidation {
 		}
 	}
 
-	public void validateWorkspacePermissions(Workspace workspace, ServletRequest servletRequest) {
-		UUID currentUserId = authService.getCurrentUserId(servletRequest);
+	public void validateWorkspacePermissions(Workspace workspace) {
+		UUID currentUserId = authService.getCurrentUserId();
 
 		// Check if user is the creator
 		if (workspace.getCreatorId().equals(currentUserId)) {
@@ -54,8 +53,8 @@ public class WorkspaceValidation {
 		}
 	}
 
-	public void validateWorkspaceOwnership(Workspace workspace, ServletRequest servletRequest) {
-		UUID currentUserId = authService.getCurrentUserId(servletRequest);
+	public void validateWorkspaceOwnership(Workspace workspace) {
+		UUID currentUserId = authService.getCurrentUserId();
 
 		// Check if user is the creator
 		if (!workspace.getCreatorId().equals(currentUserId)) {
@@ -69,8 +68,8 @@ public class WorkspaceValidation {
 		}
 	}
 
-	public void validateWorkspaceAccess(Workspace workspace, ServletRequest servletRequest) {
-		UUID currentUserId = authService.getCurrentUserId(servletRequest);
+	public void validateWorkspaceAccess(Workspace workspace) {
+		UUID currentUserId = authService.getCurrentUserId();
 
 		// Check if user is the creator
 		if (workspace.getCreatorId().equals(currentUserId)) {
@@ -85,8 +84,8 @@ public class WorkspaceValidation {
 		}
 	}
 
-	public void validateWorkspaceManagementPermissions(Workspace workspace, ServletRequest servletRequest) {
-		UUID currentUserId = authService.getCurrentUserId(servletRequest);
+	public void validateWorkspaceManagementPermissions(Workspace workspace) {
+		UUID currentUserId = authService.getCurrentUserId();
 
 		// Check if user is the creator
 		if (workspace.getCreatorId().equals(currentUserId)) {

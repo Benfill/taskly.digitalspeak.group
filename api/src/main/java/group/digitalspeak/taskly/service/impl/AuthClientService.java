@@ -1,5 +1,7 @@
 package group.digitalspeak.taskly.service.impl;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.UUID;
 
 import org.hibernate.service.spi.ServiceException;
@@ -13,6 +15,8 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
@@ -24,10 +28,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import group.digitalspeak.taskly.dto.auth.AuthResponseDTO;
 import group.digitalspeak.taskly.dto.auth.RegisterRequestDTO;
 import group.digitalspeak.taskly.dto.auth.UserResponseDTO;
+import group.digitalspeak.taskly.dto.response.GlobalResp;
 import group.digitalspeak.taskly.exception.AuthenticationException;
 import group.digitalspeak.taskly.service.IAuthClientService;
-import jakarta.servlet.ServletRequest;
-import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletResponse;
 
 @Service
 public class AuthClientService implements IAuthClientService {
@@ -41,7 +46,7 @@ public class AuthClientService implements IAuthClientService {
 	private String authServiceUrl;
 
 	@Override
-	public AuthResponseDTO login(String email, String password) {
+	public GlobalResp login(String email, String password, HttpServletResponse response) {
 		try {
 			HttpHeaders headers = new HttpHeaders();
 			headers.setContentType(MediaType.APPLICATION_JSON);
@@ -49,7 +54,21 @@ public class AuthClientService implements IAuthClientService {
 			String requestBody = String.format("{\"email\":\"%s\",\"password\":\"%s\"}", email, password);
 			HttpEntity<String> request = new HttpEntity<>(requestBody, headers);
 
-			return restTemplate.postForObject(authServiceUrl + "/api/auth/login", request, AuthResponseDTO.class);
+			AuthResponseDTO authResponse = restTemplate.postForObject(authServiceUrl + "/api/auth/login", request,
+					AuthResponseDTO.class);
+
+			if (authResponse != null && authResponse.getToken() != null) {
+				// Set the token in a secure HTTP-only cookie
+				Cookie cookie = new Cookie("jwt", authResponse.getToken());
+				cookie.setHttpOnly(true);
+				cookie.setSecure(true); // Use true in production with HTTPS
+				cookie.setPath("/");
+				cookie.setMaxAge((int) Duration.between(Instant.now(), authResponse.getExpiresAt()).getSeconds());
+				response.addCookie(cookie);
+			}
+
+			return GlobalResp.builder().message("User logged successfully").build();
+
 		} catch (HttpClientErrorException ex) {
 			logger.error("Login failed: {}", ex.getResponseBodyAsString());
 			throw new AuthenticationException("Invalid credentials or account not found");
@@ -132,38 +151,37 @@ public class AuthClientService implements IAuthClientService {
 	}
 
 	@Override
-	public UUID getCurrentUserId(ServletRequest servletRequest) {
+	public UUID getCurrentUserId() {
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		if (authentication == null || !authentication.isAuthenticated()) {
+			throw new IllegalStateException("No authenticated user found");
+		}
+
+		Object principal = authentication.getPrincipal();
+		if (principal instanceof UUID) {
+			return (UUID) principal;
+		}
+
+		throw new IllegalStateException("Unexpected principal type: " + principal.getClass().getName());
+	}
+
+	// Add this to your AuthClientService
+	@Override
+	public UUID validateTokenAndGetUserId(String token) {
 		try {
-			HttpServletRequest httpRequest = (HttpServletRequest) servletRequest;
-
 			HttpHeaders headers = new HttpHeaders();
+			headers.set("Authorization", "Bearer " + token);
 			headers.setContentType(MediaType.APPLICATION_JSON);
-
-			// Copy Authorization header if it exists
-			String authorizationHeader = httpRequest.getHeader("Authorization");
-
-			logger.warn("token: " + authorizationHeader);
-
-			if (authorizationHeader != null) {
-				headers.set("Authorization", authorizationHeader);
-			}
 
 			HttpEntity<String> request = new HttpEntity<>(headers);
 
-			ResponseEntity<UUID> response = restTemplate.exchange(authServiceUrl + "/api/auth/me", HttpMethod.GET,
-					request, UUID.class);
+			ResponseEntity<UUID> response = restTemplate.exchange(authServiceUrl + "/api/auth/validate-token",
+					HttpMethod.GET, request, UUID.class);
 
-			UUID userId = response.getBody();
-			if (userId == null) {
-				logger.error("Retrieved null user ID from auth service");
-				throw new AuthenticationException("Unable to identify current user");
-			}
-
-			return userId;
-
+			return response.getBody();
 		} catch (Exception e) {
-			logger.error("Error while retrieving current user ID", e);
-			throw new AuthenticationException("Unable to identify current user");
+			logger.error("Error validating token", e);
+			throw new AuthenticationException("Invalid token");
 		}
 	}
 

@@ -19,7 +19,6 @@ import org.springframework.web.bind.annotation.RestController;
 import group.digitalspeak.taskly.dto.request.WorkspaceReq;
 import group.digitalspeak.taskly.dto.response.WorkspaceResp;
 import group.digitalspeak.taskly.service.IWorkspaceService;
-import jakarta.servlet.ServletRequest;
 import jakarta.validation.Valid;
 
 @RestController
@@ -29,46 +28,45 @@ public class WorkspaceController {
 	private IWorkspaceService workspaceService;
 
 	@PostMapping
-	public ResponseEntity<WorkspaceResp> createWorkspace(@Valid @RequestBody WorkspaceReq workspace,
-			ServletRequest req) {
-		WorkspaceResp createdWorkspace = workspaceService.createWorkspace(workspace, req);
+	public ResponseEntity<WorkspaceResp> createWorkspace(@Valid @RequestBody WorkspaceReq workspace) {
+		WorkspaceResp createdWorkspace = workspaceService.createWorkspace(workspace);
 		return new ResponseEntity<>(createdWorkspace, HttpStatus.CREATED);
 	}
 
 	@PutMapping("/{id}")
 	public ResponseEntity<WorkspaceResp> updateWorkspace(@PathVariable UUID id,
-			@Valid @RequestBody WorkspaceReq workspace, ServletRequest req) {
-		WorkspaceResp updatedWorkspace = workspaceService.updateWorkspace(id, workspace, req);
+			@Valid @RequestBody WorkspaceReq workspace) {
+		WorkspaceResp updatedWorkspace = workspaceService.updateWorkspace(id, workspace);
 		return ResponseEntity.ok(updatedWorkspace);
 	}
 
 	@DeleteMapping("/{id}")
-	public ResponseEntity<Void> deleteWorkspace(@PathVariable UUID id, ServletRequest req) {
-		workspaceService.deleteWorkspace(id, req);
+	public ResponseEntity<Void> deleteWorkspace(@PathVariable UUID id) {
+		workspaceService.deleteWorkspace(id);
 		return ResponseEntity.noContent().build();
 	}
 
 	@GetMapping("/owner/{id}")
-	public ResponseEntity<WorkspaceResp> getWorkspaceByOwner(@PathVariable UUID id, ServletRequest req) {
-		WorkspaceResp workspace = workspaceService.getWorkspaceByOwner(id, req);
+	public ResponseEntity<WorkspaceResp> getWorkspaceByOwner(@PathVariable UUID id) {
+		WorkspaceResp workspace = workspaceService.getWorkspaceByOwner(id);
 		return ResponseEntity.ok(workspace);
 	}
 
 	@GetMapping("/{id}")
-	public ResponseEntity<WorkspaceResp> getWorkspaceById(@PathVariable UUID id, ServletRequest req) {
-		WorkspaceResp workspace = workspaceService.getWorkspaceById(id, req);
+	public ResponseEntity<WorkspaceResp> getWorkspaceById(@PathVariable UUID id) {
+		WorkspaceResp workspace = workspaceService.getWorkspaceById(id);
 		return ResponseEntity.ok(workspace);
 	}
 
 	@GetMapping
-	public ResponseEntity<List<WorkspaceResp>> getAllWorkspaces(ServletRequest req) {
-		List<WorkspaceResp> workspaces = workspaceService.getAllWorkspaces(req);
+	public ResponseEntity<List<WorkspaceResp>> getAllWorkspaces() {
+		List<WorkspaceResp> workspaces = workspaceService.getAllWorkspaces();
 		return ResponseEntity.ok(workspaces);
 	}
 
 	@GetMapping("/search")
-	public ResponseEntity<List<WorkspaceResp>> searchWorkspacesByName(@RequestParam String name, ServletRequest req) {
-		List<WorkspaceResp> workspaces = workspaceService.searchWorkspacesByName(name, req);
+	public ResponseEntity<List<WorkspaceResp>> searchWorkspacesByName(@RequestParam String name) {
+		List<WorkspaceResp> workspaces = workspaceService.searchWorkspacesByName(name);
 		return ResponseEntity.ok(workspaces);
 	}
 }

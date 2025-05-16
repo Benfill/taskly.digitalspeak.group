@@ -30,7 +30,7 @@ import lombok.NoArgsConstructor;
 @Entity
 @Table(name = "workspaces")
 public class Workspace extends BaseEntity {
-	@Column(name = "name", nullable = false)
+	@Column(name = "name", nullable = false, unique = true)
 	@NotBlank(message = "name is required")
 	@NotNull(message = "name is required")
 	private String name;
@@ -43,7 +43,7 @@ public class Workspace extends BaseEntity {
 
 	@Column(name = "avatar")
 	private String avatar;
-	
+
 	@Column(name = "creator_id", nullable = false)
 	private UUID creatorId;
 
@@ -56,7 +56,7 @@ public class Workspace extends BaseEntity {
 
 	@OneToMany(mappedBy = "workspace", cascade = CascadeType.ALL)
 	private List<WorkspaceMember> members;
-	
+
 	// Helper method to initialize the members list if it's null
 	private List<WorkspaceMember> getMembers() {
 		if (members == null) {
@@ -64,23 +64,23 @@ public class Workspace extends BaseEntity {
 		}
 		return members;
 	}
-	
+
 	public void setMembers(List<WorkspaceMember> members) {
 		this.members = members;
 	}
-	
+
 	public UUID getCreatorId() {
 		return this.creatorId;
 	}
-	
+
 	public void setCreatorId(UUID creatorId) {
 		this.creatorId = creatorId;
 	}
-	
+
 	public List<WorkspaceMember> addMember(UUID userId, WorkspaceRole role) {
 		return getMembers();
 	}
-	
+
 	public void removeMember(UUID userId) {
 		// Implementation will be handled in the service layer
 	}

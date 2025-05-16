@@ -6,25 +6,23 @@ import java.util.UUID;
 import group.digitalspeak.taskly.dto.request.WorkspaceReq;
 import group.digitalspeak.taskly.dto.response.WorkspaceResp;
 import group.digitalspeak.taskly.model.entity.enums.WorkspaceRole;
-import jakarta.servlet.ServletRequest;
 
 public interface IWorkspaceService {
-	WorkspaceResp createWorkspace(WorkspaceReq workspace, ServletRequest req);
+	WorkspaceResp createWorkspace(WorkspaceReq workspace);
 
-	WorkspaceResp updateWorkspace(UUID id, WorkspaceReq workspace, ServletRequest servletRequest);
+	WorkspaceResp updateWorkspace(UUID id, WorkspaceReq workspace);
 
-	void deleteWorkspace(UUID id, ServletRequest servletRequest);
+	void deleteWorkspace(UUID id);
 
-	WorkspaceResp getWorkspaceById(UUID id, ServletRequest servletRequest);
+	WorkspaceResp getWorkspaceById(UUID id);
 
-	List<WorkspaceResp> getAllWorkspaces(ServletRequest servletRequest);
+	List<WorkspaceResp> getAllWorkspaces();
 
-	List<WorkspaceResp> searchWorkspacesByName(String name, ServletRequest servletRequest);
+	List<WorkspaceResp> searchWorkspacesByName(String name);
 
-	WorkspaceResp addMemberToWorkspace(UUID workspaceId, UUID userId, WorkspaceRole role,
-			ServletRequest servletRequest);
+	WorkspaceResp addMemberToWorkspace(UUID workspaceId, UUID userId, WorkspaceRole role);
 
-	void removeMemberFromWorkspace(UUID workspaceId, UUID userId, ServletRequest servletRequest);
+	void removeMemberFromWorkspace(UUID workspaceId, UUID userId);
 
-	WorkspaceResp getWorkspaceByOwner(UUID id, ServletRequest servletRequest);
+	WorkspaceResp getWorkspaceByOwner(UUID id);
 }

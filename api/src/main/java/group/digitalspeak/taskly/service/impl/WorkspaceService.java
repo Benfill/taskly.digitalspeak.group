@@ -22,7 +22,6 @@ import group.digitalspeak.taskly.service.IAuthClientService;
 import group.digitalspeak.taskly.service.IWorkspaceMemberService;
 import group.digitalspeak.taskly.service.IWorkspaceService;
 import group.digitalspeak.taskly.vallidation.WorkspaceValidation;
-import jakarta.servlet.ServletRequest;
 import jakarta.validation.ValidationException;
 
 @Service
@@ -44,10 +43,10 @@ public class WorkspaceService implements IWorkspaceService {
 
 	@Override
 	@Transactional
-	public WorkspaceResp createWorkspace(WorkspaceReq workspaceReq, ServletRequest servletRequest) {
+	public WorkspaceResp createWorkspace(WorkspaceReq workspaceReq) {
 		validator.validateWorkspace(workspaceReq);
 
-		UUID ownerId = authService.getCurrentUserId(servletRequest);
+		UUID ownerId = authService.getCurrentUserId();
 
 		// Convert DTO to entity
 		Workspace workspace = mapper.dtoToEntity(workspaceReq);
@@ -66,7 +65,7 @@ public class WorkspaceService implements IWorkspaceService {
 
 	@Override
 	@Transactional
-	public WorkspaceResp updateWorkspace(UUID id, WorkspaceReq workspaceReq, ServletRequest servletRequest) {
+	public WorkspaceResp updateWorkspace(UUID id, WorkspaceReq workspaceReq) {
 		if (id == null) {
 			throw new ValidationException("Workspace ID cannot be null");
 		}
@@ -75,7 +74,7 @@ public class WorkspaceService implements IWorkspaceService {
 				.orElseThrow(() -> new ResourceNotFoundException("Workspace not found with id: " + id));
 
 		// Validate permissions
-		validator.validateWorkspacePermissions(existingWorkspace, servletRequest);
+		validator.validateWorkspacePermissions(existingWorkspace);
 
 		// Validate workspace data
 		validator.validateWorkspace(workspaceReq);
@@ -94,7 +93,7 @@ public class WorkspaceService implements IWorkspaceService {
 
 	@Override
 	@Transactional
-	public void deleteWorkspace(UUID id, ServletRequest servletRequest) {
+	public void deleteWorkspace(UUID id) {
 		if (id == null) {
 			throw new ValidationException("Workspace ID cannot be null");
 		}
@@ -103,13 +102,13 @@ public class WorkspaceService implements IWorkspaceService {
 				.orElseThrow(() -> new ResourceNotFoundException("Workspace not found with id: " + id));
 
 		// Validate permissions - only owner can delete
-		validator.validateWorkspaceOwnership(workspace, servletRequest);
+		validator.validateWorkspaceOwnership(workspace);
 
 		workspaceRepository.delete(workspace);
 	}
 
 	@Override
-	public WorkspaceResp getWorkspaceById(UUID id, ServletRequest servletRequest) {
+	public WorkspaceResp getWorkspaceById(UUID id) {
 		if (id == null) {
 			throw new ValidationException("Workspace ID cannot be null");
 		}
@@ -118,14 +117,14 @@ public class WorkspaceService implements IWorkspaceService {
 				.orElseThrow(() -> new ResourceNotFoundException("Workspace not found with id: " + id));
 
 		// Check if user has access to this workspace
-		validator.validateWorkspaceAccess(workspace, servletRequest);
+		validator.validateWorkspaceAccess(workspace);
 
 		return mapper.entityToDto(workspace);
 	}
 
 	@Override
-	public List<WorkspaceResp> getAllWorkspaces(ServletRequest servletRequest) {
-		UUID userId = authService.getCurrentUserId(servletRequest);
+	public List<WorkspaceResp> getAllWorkspaces() {
+		UUID userId = authService.getCurrentUserId();
 
 		// Get all workspaces where the user is a member
 		List<Workspace> workspaces = workspaceRepository.findByMember(userId);
@@ -134,12 +133,12 @@ public class WorkspaceService implements IWorkspaceService {
 	}
 
 	@Override
-	public List<WorkspaceResp> searchWorkspacesByName(String name, ServletRequest servletRequest) {
+	public List<WorkspaceResp> searchWorkspacesByName(String name) {
 		if (name == null || name.trim().isEmpty()) {
 			throw new ValidationException("Search name cannot be empty");
 		}
 
-		UUID userId = authService.getCurrentUserId(servletRequest);
+		UUID userId = authService.getCurrentUserId();
 
 		// Find workspaces by name
 		List<Workspace> workspaces = workspaceRepository.findByNameContainingIgnoreCase(name);
@@ -160,8 +159,7 @@ public class WorkspaceService implements IWorkspaceService {
 
 	@Override
 	@Transactional
-	public WorkspaceResp addMemberToWorkspace(UUID workspaceId, UUID userId, WorkspaceRole role,
-			ServletRequest servletRequest) {
+	public WorkspaceResp addMemberToWorkspace(UUID workspaceId, UUID userId, WorkspaceRole role) {
 		if (workspaceId == null) {
 			throw new ValidationException("Workspace ID cannot be null");
 		}
@@ -178,7 +176,7 @@ public class WorkspaceService implements IWorkspaceService {
 				.orElseThrow(() -> new ResourceNotFoundException("Workspace not found with id: " + workspaceId));
 
 		// Validate permissions - only admin or owner can add members
-		validator.validateWorkspaceManagementPermissions(workspace, servletRequest);
+		validator.validateWorkspaceManagementPermissions(workspace);
 
 		// Check if user exists
 		if (!userRepository.existsById(userId)) {
@@ -200,7 +198,7 @@ public class WorkspaceService implements IWorkspaceService {
 
 	@Override
 	@Transactional
-	public void removeMemberFromWorkspace(UUID workspaceId, UUID userId, ServletRequest servletRequest) {
+	public void removeMemberFromWorkspace(UUID workspaceId, UUID userId) {
 		if (workspaceId == null) {
 			throw new ValidationException("Workspace ID cannot be null");
 		}
@@ -213,7 +211,7 @@ public class WorkspaceService implements IWorkspaceService {
 				.orElseThrow(() -> new ResourceNotFoundException("Workspace not found with id: " + workspaceId));
 
 		// Validate permissions - only admin or owner can remove members
-		validator.validateWorkspaceManagementPermissions(workspace, servletRequest);
+		validator.validateWorkspaceManagementPermissions(workspace);
 
 		// Cannot remove the workspace owner
 		if (workspace.getCreatorId().equals(userId)) {
@@ -225,7 +223,7 @@ public class WorkspaceService implements IWorkspaceService {
 	}
 
 	@Override
-	public WorkspaceResp getWorkspaceByOwner(UUID ownerId, ServletRequest servletRequest) {
+	public WorkspaceResp getWorkspaceByOwner(UUID ownerId) {
 		if (ownerId == null) {
 			throw new ValidationException("Owner ID cannot be null");
 		}
@@ -234,7 +232,7 @@ public class WorkspaceService implements IWorkspaceService {
 				.orElseThrow(() -> new ResourceNotFoundException("Workspace not found for owner with id: " + ownerId));
 
 		// Check if the current user has access
-		validator.validateWorkspaceAccess(workspace, servletRequest);
+		validator.validateWorkspaceAccess(workspace);
 
 		return mapper.entityToDto(workspace);
 	}

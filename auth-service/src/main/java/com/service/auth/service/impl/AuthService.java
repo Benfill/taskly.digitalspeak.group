@@ -13,6 +13,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.service.auth.dto.AuthDTOs;
+import com.service.auth.exception.ResourceNotFoundException;
 import com.service.auth.mapper.UserMapper;
 import com.service.auth.model.User;
 import com.service.auth.repository.UserRepository;
@@ -77,6 +78,17 @@ public class AuthService implements IAuthService {
 		User user = userRepository.findByEmail(email)
 				.orElseThrow(() -> new UsernameNotFoundException("User not found with email: " + email));
 
+		return user.getId();
+	}
+
+	@Override
+	public UUID validateToken(String token) {
+		if (!jwtTokenProvider.validateToken(token)) {
+			throw new ResourceNotFoundException("Invalid token");
+		}
+		String email = jwtTokenProvider.getEmailFromToken(token);
+		User user = userRepository.findByEmail(email)
+				.orElseThrow(() -> new UsernameNotFoundException("User not found"));
 		return user.getId();
 	}
 }
