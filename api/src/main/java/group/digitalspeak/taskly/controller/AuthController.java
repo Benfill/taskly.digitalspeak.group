@@ -7,10 +7,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import group.digitalspeak.taskly.dto.auth.AuthResponseDTO;
 import group.digitalspeak.taskly.dto.auth.LoginRequestDTO;
 import group.digitalspeak.taskly.dto.auth.RegisterRequestDTO;
 import group.digitalspeak.taskly.dto.auth.UserResponseDTO;
+import group.digitalspeak.taskly.dto.response.GlobalResp;
 import group.digitalspeak.taskly.service.impl.AuthClientService;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
@@ -23,9 +23,8 @@ public class AuthController {
 	private AuthClientService authClientService;
 
 	@PostMapping("/login")
-	public ResponseEntity<AuthResponseDTO> login(@Valid @RequestBody LoginRequestDTO request,
-			HttpServletResponse resp) {
-		AuthResponseDTO response = authClientService.login(request.getEmail(), request.getPassword(), resp);
+	public ResponseEntity<?> login(@Valid @RequestBody LoginRequestDTO request, HttpServletResponse resp) {
+		GlobalResp response = authClientService.login(request.getEmail(), request.getPassword(), resp);
 		return ResponseEntity.ok(response);
 	}
 

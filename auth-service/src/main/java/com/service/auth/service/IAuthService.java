@@ -14,4 +14,6 @@ public interface IAuthService {
 	void resetPassword(String token, String newPassword);
 
 	UUID getCurrentUserId();
+
+	UUID validateToken(String token);
 }

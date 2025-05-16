@@ -28,6 +28,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import group.digitalspeak.taskly.dto.auth.AuthResponseDTO;
 import group.digitalspeak.taskly.dto.auth.RegisterRequestDTO;
 import group.digitalspeak.taskly.dto.auth.UserResponseDTO;
+import group.digitalspeak.taskly.dto.response.GlobalResp;
 import group.digitalspeak.taskly.exception.AuthenticationException;
 import group.digitalspeak.taskly.service.IAuthClientService;
 import jakarta.servlet.http.Cookie;
@@ -45,7 +46,7 @@ public class AuthClientService implements IAuthClientService {
 	private String authServiceUrl;
 
 	@Override
-	public AuthResponseDTO login(String email, String password, HttpServletResponse response) {
+	public GlobalResp login(String email, String password, HttpServletResponse response) {
 		try {
 			HttpHeaders headers = new HttpHeaders();
 			headers.setContentType(MediaType.APPLICATION_JSON);
@@ -66,7 +67,8 @@ public class AuthClientService implements IAuthClientService {
 				response.addCookie(cookie);
 			}
 
-			return authResponse;
+			return GlobalResp.builder().message("User logged successfully").build();
+
 		} catch (HttpClientErrorException ex) {
 			logger.error("Login failed: {}", ex.getResponseBodyAsString());
 			throw new AuthenticationException("Invalid credentials or account not found");

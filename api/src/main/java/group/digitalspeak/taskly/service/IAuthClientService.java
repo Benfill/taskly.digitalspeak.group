@@ -2,13 +2,13 @@ package group.digitalspeak.taskly.service;
 
 import java.util.UUID;
 
-import group.digitalspeak.taskly.dto.auth.AuthResponseDTO;
 import group.digitalspeak.taskly.dto.auth.RegisterRequestDTO;
 import group.digitalspeak.taskly.dto.auth.UserResponseDTO;
+import group.digitalspeak.taskly.dto.response.GlobalResp;
 import jakarta.servlet.http.HttpServletResponse;
 
 public interface IAuthClientService {
-	AuthResponseDTO login(String email, String password, HttpServletResponse response);
+	GlobalResp login(String email, String password, HttpServletResponse response);
 
 	UserResponseDTO register(RegisterRequestDTO registerRequest);
 
