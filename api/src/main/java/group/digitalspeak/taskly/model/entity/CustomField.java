@@ -6,6 +6,8 @@ import java.util.Map;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+
 import group.digitalspeak.taskly.model.entity.enums.FieldTypeEnum;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -54,6 +56,7 @@ public class CustomField extends BaseEntity {
 	@Column(name = "options", columnDefinition = "json")
 	private List<Map<String, Object>> options;
 
+	@JsonBackReference("space-customFields")
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "space_id", nullable = false)
 	private Space space;

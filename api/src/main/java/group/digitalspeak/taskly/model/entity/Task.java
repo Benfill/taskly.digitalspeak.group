@@ -3,6 +3,8 @@ package group.digitalspeak.taskly.model.entity;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+
 import group.digitalspeak.taskly.model.entity.enums.Priority;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -60,6 +62,7 @@ public class Task extends BaseEntity {
 	@Column(name = "is_public")
 	private Boolean isPublic;
 
+	@JsonBackReference("task-lists")
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "list_id", nullable = false)
 	private TaskList taskList;

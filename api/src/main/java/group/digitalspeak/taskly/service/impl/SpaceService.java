@@ -11,6 +11,7 @@ import group.digitalspeak.taskly.dto.request.SpaceReq;
 import group.digitalspeak.taskly.dto.response.SpaceResp;
 import group.digitalspeak.taskly.mapper.SpaceMapper;
 import group.digitalspeak.taskly.model.entity.Space;
+import group.digitalspeak.taskly.model.entity.Workspace;
 import group.digitalspeak.taskly.repository.SpaceRepository;
 import group.digitalspeak.taskly.service.ISpaceService;
 import group.digitalspeak.taskly.service.IWorkspaceService;
@@ -32,8 +33,9 @@ public class SpaceService implements ISpaceService {
 
 	@Override
 	public SpaceResp createSpace(SpaceReq dto) {
-//		Workspace workspace = workspaceService.get
+		Workspace workspace = workspaceService.getWorkspaceById(dto.getWorkspaceId());
 		Space space = mapper.dtoToEntity(dto);
+		space.setWorkspace(workspace);
 		return mapper.entityToDto(repository.save(space));
 
 	}
@@ -41,8 +43,14 @@ public class SpaceService implements ISpaceService {
 	@Override
 	public SpaceResp updateSpace(UUID id, SpaceReq dto) {
 		Space existingSpace = getById(id);
+
 		// Create a new entity from DTO
 		Space updatedData = mapper.dtoToEntity(dto);
+
+		if (existingSpace.getWorkspace().getId() != dto.getWorkspaceId()) {
+			Workspace workspace = workspaceService.getWorkspaceById(dto.getWorkspaceId());
+			updatedData.setWorkspace(workspace);
+		}
 
 		// Keep the same ID and creator
 		updatedData.setId(existingSpace.getId());

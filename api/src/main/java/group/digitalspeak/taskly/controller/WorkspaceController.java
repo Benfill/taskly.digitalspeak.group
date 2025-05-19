@@ -54,7 +54,7 @@ public class WorkspaceController {
 
 	@GetMapping("/{id}")
 	public ResponseEntity<WorkspaceResp> getWorkspaceById(@PathVariable UUID id) {
-		WorkspaceResp workspace = workspaceService.getWorkspaceById(id);
+		WorkspaceResp workspace = workspaceService.getWorkspace(id);
 		return ResponseEntity.ok(workspace);
 	}
 
