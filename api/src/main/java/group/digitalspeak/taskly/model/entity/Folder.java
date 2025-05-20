@@ -54,6 +54,7 @@ public class Folder extends BaseEntity {
 	@Column(name = "settings", columnDefinition = "json")
 	private Map<String, Object> settings;
 
+	@JsonBackReference("folder-parent")
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "parent_id", nullable = true)
 	private Folder parent;

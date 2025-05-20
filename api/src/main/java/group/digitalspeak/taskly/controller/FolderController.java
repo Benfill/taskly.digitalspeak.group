@@ -22,7 +22,7 @@ import group.digitalspeak.taskly.service.IFolderService;
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/api/Folders")
+@RequestMapping("/api/folders")
 @Validated
 public class FolderController {
 	@Autowired
