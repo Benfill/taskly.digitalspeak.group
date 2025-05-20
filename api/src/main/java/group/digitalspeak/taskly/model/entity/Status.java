@@ -1,5 +1,7 @@
 package group.digitalspeak.taskly.model.entity;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+
 import group.digitalspeak.taskly.model.entity.enums.StatusType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -43,6 +45,7 @@ public class Status extends BaseEntity {
 	@Enumerated(EnumType.STRING)
 	private StatusType type;
 
+	@JsonBackReference("space-statuses")
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "space_id", nullable = false)
 	private Space space;

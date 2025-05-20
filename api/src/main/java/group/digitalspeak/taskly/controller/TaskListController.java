@@ -22,7 +22,7 @@ import group.digitalspeak.taskly.service.ITaskListService;
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/api/TaskLists")
+@RequestMapping("/api/task-lists")
 @Validated
 public class TaskListController {
 	@Autowired

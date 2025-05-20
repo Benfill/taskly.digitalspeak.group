@@ -6,6 +6,9 @@ import java.util.Map;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -39,10 +42,6 @@ public class Space extends BaseEntity {
 	@Column(name = "is_private")
 	private Boolean isPrivate;
 
-	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "workspace_id", nullable = false)
-	private Workspace workspace;
-
 	@JdbcTypeCode(SqlTypes.JSON)
 	@Column(name = "enabled_features", columnDefinition = "json")
 	private List<String> enabledFeatures;
@@ -51,15 +50,25 @@ public class Space extends BaseEntity {
 	@Column(name = "settings", columnDefinition = "json")
 	private Map<String, Object> settings;
 
+	// In Space entity
+	@JsonBackReference("space-workspace")
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "workspace_id", nullable = false)
+	private Workspace workspace;
+
+	@JsonManagedReference("space-lists")
 	@OneToMany(mappedBy = "space", cascade = CascadeType.ALL)
 	private List<TaskList> lists;
 
+	@JsonManagedReference("space-folders")
 	@OneToMany(mappedBy = "space", cascade = CascadeType.ALL)
 	private List<Folder> folders;
 
+	@JsonManagedReference("space-statuses")
 	@OneToMany(mappedBy = "space", cascade = CascadeType.ALL)
 	private List<Status> statuses;
 
+	@JsonManagedReference("space-customFields")
 	@OneToMany(mappedBy = "space", cascade = CascadeType.ALL)
 	private List<CustomField> customFields;
 }

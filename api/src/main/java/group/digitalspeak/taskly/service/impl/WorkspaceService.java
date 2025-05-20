@@ -108,13 +108,8 @@ public class WorkspaceService implements IWorkspaceService {
 	}
 
 	@Override
-	public WorkspaceResp getWorkspaceById(UUID id) {
-		if (id == null) {
-			throw new ValidationException("Workspace ID cannot be null");
-		}
-
-		Workspace workspace = workspaceRepository.findById(id)
-				.orElseThrow(() -> new ResourceNotFoundException("Workspace not found with id: " + id));
+	public WorkspaceResp getWorkspace(UUID id) {
+		Workspace workspace = getWorkspaceById(id);
 
 		// Check if user has access to this workspace
 		validator.validateWorkspaceAccess(workspace);
@@ -235,5 +230,15 @@ public class WorkspaceService implements IWorkspaceService {
 		validator.validateWorkspaceAccess(workspace);
 
 		return mapper.entityToDto(workspace);
+	}
+
+	@Override
+	public Workspace getWorkspaceById(UUID id) {
+		if (id == null) {
+			throw new ValidationException("Workspace ID cannot be null");
+		}
+
+		return workspaceRepository.findById(id)
+				.orElseThrow(() -> new ResourceNotFoundException("Workspace not found with id: " + id));
 	}
 }

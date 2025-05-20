@@ -17,6 +17,7 @@ public class FolderReq {
 	@NotNull(message = "name is required")
 	private String name;
 	private Boolean isHidden;
+	@NotNull(message = "space id is required")
 	private UUID spaceId;
 	private Map<String, Object> settings;
 	private UUID parentId;

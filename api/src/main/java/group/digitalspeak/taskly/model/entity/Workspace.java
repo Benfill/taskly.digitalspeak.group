@@ -8,6 +8,8 @@ import java.util.UUID;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+
 import group.digitalspeak.taskly.model.entity.enums.WorkspaceRole;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -51,6 +53,7 @@ public class Workspace extends BaseEntity {
 	@Column(name = "settings", columnDefinition = "json")
 	private Map<String, Object> settings;
 
+	@JsonManagedReference("space-workspace")
 	@OneToMany(mappedBy = "workspace", cascade = CascadeType.ALL)
 	private List<Space> spaces;
 

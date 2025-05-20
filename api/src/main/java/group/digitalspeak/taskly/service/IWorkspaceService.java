@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import group.digitalspeak.taskly.dto.request.WorkspaceReq;
 import group.digitalspeak.taskly.dto.response.WorkspaceResp;
+import group.digitalspeak.taskly.model.entity.Workspace;
 import group.digitalspeak.taskly.model.entity.enums.WorkspaceRole;
 
 public interface IWorkspaceService {
@@ -14,7 +15,9 @@ public interface IWorkspaceService {
 
 	void deleteWorkspace(UUID id);
 
-	WorkspaceResp getWorkspaceById(UUID id);
+	WorkspaceResp getWorkspace(UUID id);
+
+	Workspace getWorkspaceById(UUID id);
 
 	List<WorkspaceResp> getAllWorkspaces();
 

@@ -6,6 +6,9 @@ import java.util.Map;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -38,10 +41,12 @@ public class Folder extends BaseEntity {
 	@Column(name = "is_hidden")
 	private Boolean isHidden;
 
+	@JsonBackReference("space-folders")
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "space_id", nullable = false)
 	private Space space;
 
+	@JsonManagedReference("task-list-folder")
 	@OneToMany(mappedBy = "folder", cascade = CascadeType.ALL)
 	private List<TaskList> lists;
 
@@ -49,6 +54,7 @@ public class Folder extends BaseEntity {
 	@Column(name = "settings", columnDefinition = "json")
 	private Map<String, Object> settings;
 
+	@JsonBackReference("folder-parent")
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "parent_id", nullable = true)
 	private Folder parent;
