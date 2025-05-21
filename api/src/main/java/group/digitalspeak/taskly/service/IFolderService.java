@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import group.digitalspeak.taskly.dto.request.FolderReq;
 import group.digitalspeak.taskly.dto.response.FolderResp;
+import group.digitalspeak.taskly.model.entity.Folder;
 
 public interface IFolderService {
 	FolderResp createFolder(FolderReq Folder);
@@ -13,7 +14,9 @@ public interface IFolderService {
 
 	void deleteFolder(UUID id);
 
-	FolderResp getFolderById(UUID id);
+	Folder getFolderById(UUID id);
+
+	FolderResp getFolder(UUID id);
 
 	List<FolderResp> getAllFoldersBySpace(UUID spaceId);
 

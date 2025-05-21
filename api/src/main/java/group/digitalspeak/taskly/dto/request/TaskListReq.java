@@ -17,6 +17,7 @@ public class TaskListReq {
 	@NotNull(message = "name is required")
 	private String name;
 	private Boolean isFolder;
+	@NotNull(message = "space id is required")
 	private UUID spaceId;
 	private UUID folderId;
 	private Map<String, Object> settings;

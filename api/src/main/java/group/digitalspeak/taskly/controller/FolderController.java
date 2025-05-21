@@ -48,7 +48,7 @@ public class FolderController {
 
 	@GetMapping("/{id}")
 	public ResponseEntity<FolderResp> getFolderById(@PathVariable UUID id) {
-		FolderResp Folder = service.getFolderById(id);
+		FolderResp Folder = service.getFolder(id);
 		return ResponseEntity.ok(Folder);
 	}
 

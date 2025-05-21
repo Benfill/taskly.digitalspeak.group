@@ -28,7 +28,8 @@ public class FolderService implements IFolderService {
 	@Autowired
 	private ISpaceService spaceService;
 
-	private Folder getById(UUID id) {
+	@Override
+	public Folder getFolderById(UUID id) {
 		return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Folder not found"));
 	}
 
@@ -39,7 +40,7 @@ public class FolderService implements IFolderService {
 		Folder newFolder = mapper.dtoToEntity(folder);
 
 		if (folder.getParentId() != null) {
-			Folder parent = getById(folder.getParentId());
+			Folder parent = getFolderById(folder.getParentId());
 			newFolder.setParent(parent);
 		}
 
@@ -49,19 +50,19 @@ public class FolderService implements IFolderService {
 
 	@Override
 	public FolderResp updateFolder(UUID id, FolderReq dto) {
-		Folder exisitentFolder = getById(id);
+		Folder exisitentFolder = getFolderById(id);
 		return null;
 	}
 
 	@Override
 	public void deleteFolder(UUID id) {
-		Folder exisitentFolder = getById(id);
+		Folder exisitentFolder = getFolderById(id);
 		repository.delete(exisitentFolder);
 	}
 
 	@Override
-	public FolderResp getFolderById(UUID id) {
-		return mapper.entityToDto(getById(id));
+	public FolderResp getFolder(UUID id) {
+		return mapper.entityToDto(getFolderById(id));
 	}
 
 	@Override
