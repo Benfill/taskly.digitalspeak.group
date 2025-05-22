@@ -29,7 +29,8 @@ public class TaskListService implements ITaskListService {
 	@Autowired
 	private IFolderService folderService;
 
-	private TaskList getById(UUID id) {
+	@Override
+	public TaskList getById(UUID id) {
 		return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Task List not found"));
 	}
 
