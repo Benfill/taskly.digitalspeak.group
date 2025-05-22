@@ -15,6 +15,7 @@ import group.digitalspeak.taskly.mapper.TaskMapper;
 import group.digitalspeak.taskly.model.entity.Status;
 import group.digitalspeak.taskly.model.entity.Tag;
 import group.digitalspeak.taskly.model.entity.Task;
+import group.digitalspeak.taskly.model.entity.TaskList;
 import group.digitalspeak.taskly.model.entity.User;
 import group.digitalspeak.taskly.repository.TaskRepository;
 import group.digitalspeak.taskly.service.ITagService;
@@ -48,20 +49,20 @@ public class TaskService implements ITaskService {
 	@Override
 	public TaskResp createTask(TaskReq dto) {
 		Task parent;
-		Task neTwask = mapper.dtoToEntity(dto);
+		Task newTask = mapper.dtoToEntity(dto);
 
 		if (dto.getTaskListId() == null) {
 			throw new ValidationException("Task list id is required");
 		}
 		if (dto.getParentId() != null) {
 			parent = getById(dto.getParentId());
-			neTwask.setParent(parent);
+			newTask.setParent(parent);
 		}
 
-		parent = getById(dto.getParentId());
-		neTwask.setParent(parent);
+		TaskList taskList = taskListService.getById(dto.getTaskListId());
+		newTask.setTaskList(taskList);
 
-		return mapper.entityToDto(neTwask);
+		return mapper.entityToDto(newTask);
 
 	}
 

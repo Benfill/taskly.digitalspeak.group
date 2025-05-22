@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import group.digitalspeak.taskly.dto.request.TaskListReq;
 import group.digitalspeak.taskly.dto.response.TaskListResp;
+import group.digitalspeak.taskly.model.entity.TaskList;
 
 public interface ITaskListService {
 	TaskListResp createList(TaskListReq list);
@@ -12,6 +13,8 @@ public interface ITaskListService {
 	TaskListResp updateList(UUID id, TaskListReq list);
 
 	void deleteList(UUID id);
+
+	TaskList getById(UUID id);
 
 	TaskListResp getListById(UUID id);
 
