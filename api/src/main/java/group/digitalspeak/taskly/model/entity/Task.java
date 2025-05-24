@@ -71,6 +71,11 @@ public class Task extends BaseEntity {
 	@JoinColumn(name = "parent_id", nullable = true)
 	private Task parent;
 
+	@JsonBackReference("task-types")
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "type_id", nullable = false)
+	private TaskType type;
+
 	@OneToMany(mappedBy = "parent", cascade = CascadeType.ALL)
 	private List<Task> subtasks;
 

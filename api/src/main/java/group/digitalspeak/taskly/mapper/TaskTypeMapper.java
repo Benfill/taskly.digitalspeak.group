@@ -1,0 +1,22 @@
+package group.digitalspeak.taskly.mapper;
+
+import java.util.List;
+
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+
+import group.digitalspeak.taskly.dto.request.TaskTypeReq;
+import group.digitalspeak.taskly.dto.response.TaskTypeResp;
+import group.digitalspeak.taskly.model.entity.TaskType;
+
+@Mapper(componentModel = "spring")
+public interface TaskTypeMapper {
+
+	@Mapping(target = "id", source = "entity.id")
+	TaskTypeResp entityToDto(TaskType entity);
+
+	TaskType dtoToEntity(TaskTypeReq savedTaskType);
+
+	@Mapping(target = "updatedAt", source = "entity.updatedAt")
+	List<TaskTypeResp> entitiesToDto(List<TaskType> entities);
+}

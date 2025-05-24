@@ -42,7 +42,7 @@ public class TaskService implements ITaskService {
 	@Autowired
 	private ITaskListService taskListService;
 
-	private Task getById(UUID id) {
+	public Task getById(UUID id) {
 		return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Task not found"));
 	}
 

@@ -1,0 +1,26 @@
+package group.digitalspeak.taskly.model.entity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
+@Setter
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+@Entity
+@Table(name = "task-types")
+public class TaskType extends BaseEntity {
+	@Column(name = "name", nullable = false)
+	@NotBlank(message = "name is required")
+	@NotNull(message = "name is required")
+	private String name;
+}
