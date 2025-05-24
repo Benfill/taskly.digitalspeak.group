@@ -2,11 +2,8 @@ package group.digitalspeak.taskly.model.entity;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
 
-import group.digitalspeak.taskly.model.entity.enums.StatusType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
@@ -41,9 +38,10 @@ public class Status extends BaseEntity {
 	@Column(name = "order_index")
 	private Integer orderIndex;
 
-	@Column(name = "type")
-	@Enumerated(EnumType.STRING)
-	private StatusType type;
+	@JsonBackReference("status-task-types")
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "type_id", nullable = false)
+	private TaskType type;
 
 	@JsonBackReference("space-statuses")
 	@ManyToOne(fetch = FetchType.LAZY)
