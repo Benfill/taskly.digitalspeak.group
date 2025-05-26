@@ -23,4 +23,9 @@ public class TaskType extends BaseEntity {
 	@NotBlank(message = "name is required")
 	@NotNull(message = "name is required")
 	private String name;
+	@Column(name = "color")
+	private String color;
+
+	@Column(name = "is_default")
+	private Boolean isDefault;
 }

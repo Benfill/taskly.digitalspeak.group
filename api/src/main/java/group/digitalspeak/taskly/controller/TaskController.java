@@ -18,6 +18,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import group.digitalspeak.taskly.dto.request.TaskDateDto;
 import group.digitalspeak.taskly.dto.request.TaskReq;
+import group.digitalspeak.taskly.dto.request.TypeAssignmentReq;
+import group.digitalspeak.taskly.dto.response.GlobalResp;
 import group.digitalspeak.taskly.dto.response.TaskResp;
 import group.digitalspeak.taskly.model.entity.Status;
 import group.digitalspeak.taskly.service.ITaskService;
@@ -94,5 +96,10 @@ public class TaskController {
 	public ResponseEntity<List<TaskResp>> searchTasksBySpaceAndName(@PathVariable String query) {
 		List<TaskResp> tasks = service.searchTasks(query);
 		return ResponseEntity.ok(tasks);
+	}
+
+	@PutMapping("/assign/type")
+	public ResponseEntity<GlobalResp> assignStatuses(@Valid @RequestBody TypeAssignmentReq req) {
+		return ResponseEntity.ok(service.assignTypeToTask(req));
 	}
 }

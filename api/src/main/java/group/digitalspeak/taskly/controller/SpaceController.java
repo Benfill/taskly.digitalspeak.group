@@ -18,6 +18,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import group.digitalspeak.taskly.dto.request.SpaceReq;
+import group.digitalspeak.taskly.dto.request.StatusAssignmentReq;
+import group.digitalspeak.taskly.dto.response.GlobalResp;
 import group.digitalspeak.taskly.dto.response.SpaceResp;
 import group.digitalspeak.taskly.service.ISpaceService;
 import jakarta.validation.Valid;
@@ -63,5 +65,10 @@ public class SpaceController {
 	public ResponseEntity<List<SpaceResp>> searchSpacesByName(@PathVariable UUID id, @RequestParam String name) {
 		List<SpaceResp> spaces = service.searchSpacesInWorkspace(id, name);
 		return ResponseEntity.ok(spaces);
+	}
+
+	@PutMapping("/assign/statuses")
+	public ResponseEntity<GlobalResp> assignStatuses(@Valid @RequestBody StatusAssignmentReq req) {
+		return ResponseEntity.ok(service.assignStatusToSpace(req));
 	}
 }

@@ -11,6 +11,7 @@ import group.digitalspeak.taskly.dto.response.TaskTypeResp;
 import group.digitalspeak.taskly.mapper.TaskTypeMapper;
 import group.digitalspeak.taskly.model.entity.TaskType;
 import group.digitalspeak.taskly.repository.TaskTypeRepository;
+import group.digitalspeak.taskly.service.ISpaceService;
 import group.digitalspeak.taskly.service.ITaskTypeService;
 
 @Service
@@ -18,6 +19,9 @@ public class TaskTypeService implements ITaskTypeService {
 
 	@Autowired
 	private TaskTypeRepository repository;
+
+	@Autowired
+	private ISpaceService spaceService;
 
 	@Autowired
 	private TaskTypeMapper mapper;

@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.UUID;
 
 import group.digitalspeak.taskly.dto.request.SpaceReq;
+import group.digitalspeak.taskly.dto.request.StatusAssignmentReq;
+import group.digitalspeak.taskly.dto.response.GlobalResp;
 import group.digitalspeak.taskly.dto.response.SpaceResp;
 import group.digitalspeak.taskly.model.entity.Space;
 
@@ -24,4 +26,6 @@ public interface ISpaceService {
 	List<SpaceResp> getAllSpacesByWorkspace(UUID workspaceId);
 
 	List<SpaceResp> searchSpacesInWorkspace(UUID workspaceId, String name);
+
+	GlobalResp assignStatusToSpace(StatusAssignmentReq req);
 }

@@ -40,11 +40,11 @@ public class Status extends BaseEntity {
 
 	@JsonBackReference("status-task-types")
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "type_id", nullable = false)
+	@JoinColumn(name = "type_id")
 	private TaskType type;
 
 	@JsonBackReference("space-statuses")
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "space_id", nullable = false)
+	@JoinColumn(name = "space_id")
 	private Space space;
 }

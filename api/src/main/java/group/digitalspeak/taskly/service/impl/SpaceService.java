@@ -8,11 +8,15 @@ import org.springframework.data.rest.webmvc.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
 import group.digitalspeak.taskly.dto.request.SpaceReq;
+import group.digitalspeak.taskly.dto.request.StatusAssignmentReq;
+import group.digitalspeak.taskly.dto.response.GlobalResp;
 import group.digitalspeak.taskly.dto.response.SpaceResp;
 import group.digitalspeak.taskly.mapper.SpaceMapper;
 import group.digitalspeak.taskly.model.entity.Space;
+import group.digitalspeak.taskly.model.entity.Status;
 import group.digitalspeak.taskly.model.entity.Workspace;
 import group.digitalspeak.taskly.repository.SpaceRepository;
+import group.digitalspeak.taskly.repository.StatusRepository;
 import group.digitalspeak.taskly.service.ISpaceService;
 import group.digitalspeak.taskly.service.IWorkspaceService;
 
@@ -25,6 +29,8 @@ public class SpaceService implements ISpaceService {
 	private SpaceMapper mapper;
 	@Autowired
 	private IWorkspaceService workspaceService;
+	@Autowired
+	private StatusRepository statusRepository;
 
 	@Override
 	public Space getById(UUID id) {
@@ -52,7 +58,7 @@ public class SpaceService implements ISpaceService {
 			updatedData.setWorkspace(workspace);
 		}
 
-		// Keep the same ID and creator
+		// Keep the same ID
 		updatedData.setId(existingSpace.getId());
 
 		// Save the updated workspace
@@ -88,6 +94,18 @@ public class SpaceService implements ISpaceService {
 	public List<SpaceResp> searchSpacesInWorkspace(UUID workspaceId, String name) {
 		List<Space> spaces = repository.findByWorkspaceIdAndName(workspaceId, name);
 		return mapper.entitiesToDto(spaces);
+	}
+
+	@Override
+	public GlobalResp assignStatusToSpace(StatusAssignmentReq req) {
+		Space space = getById(req.getSpaceId());
+
+		List<Status> statuses = statusRepository.findAllById(req.getStatusIds());
+		space.setStatuses(statuses);
+
+		repository.save(space);
+
+		return GlobalResp.builder().message("Task statuses assigned successfully").build();
 	}
 
 }

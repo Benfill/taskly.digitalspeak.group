@@ -3,7 +3,6 @@ package group.digitalspeak.taskly.dto.request;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-import group.digitalspeak.taskly.model.entity.Status;
 import group.digitalspeak.taskly.model.entity.enums.Priority;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -19,7 +18,7 @@ public class TaskReq {
 	@NotNull(message = "name is required")
 	private String name;
 	private String description;
-	private Status status;
+	private UUID typeId;
 	private Priority priority;
 	private LocalDateTime dueDate;
 	private LocalDateTime startDate;

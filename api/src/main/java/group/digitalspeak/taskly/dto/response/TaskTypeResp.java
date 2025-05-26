@@ -13,4 +13,8 @@ public class TaskTypeResp extends BaseDto {
 	@NotBlank(message = "name is required")
 	@NotNull(message = "name is required")
 	private String name;
+
+	private String color;
+
+	private Boolean isDefault;
 }

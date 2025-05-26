@@ -28,5 +28,4 @@ public interface IStatusService {
 	List<StatusResp> getBySpaceIdOrderByOrderIndexAsc(UUID spaceId);
 
 	void reorderStatuses(UUID spaceId, OrderedStatusReq orderedStatusReq);
-
 }
