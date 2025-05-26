@@ -1,97 +1,93 @@
+import axios from 'axios';
+import { Status } from "@/types/Status";
+import { Task } from "@/types/Task";
+import { Workspace } from "@/types/Workspace";
+import { Space } from "@/types/Space";
+import { AuthResponse, LoginPayload, RegisterPayload } from '@/types/Auth';
+import { User } from '@/types/User';
+
 // Base API URL
-const API_BASE_URL = "/api"
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
+
+// Create an Axios instance
+const axiosInstance = axios.create({
+  baseURL: API_BASE_URL,
+  withCredentials: true, // This is crucial for sending and receiving cookies
+  headers: {
+    "Content-Type": "application/json",
+  },
+});
+
+// Add an interceptor for global error handling, especially for 401 Unauthorized
+axiosInstance.interceptors.response.use(
+  (response) => response, // If the response is successful, just return it
+  (error) => {
+    // Check if the error is due to an unauthorized (401) response
+    if (error.response && error.response.status === 401) {
+      // Redirect to login page
+      window.location.href = "/login";
+      // Prevent further processing of the error
+      return new Promise(() => {}); // Return a never-resolving promise
+    }
+    // For other errors, just re-throw the error
+    return Promise.reject(error);
+  }
+);
 
 // Helper function for API requests
 async function apiRequest<T>(endpoint: string, method = "GET", data?: any): Promise<T> {
-  const url = `${API_BASE_URL}${endpoint}`
-
-  const options: RequestInit = {
-    method,
-    headers: {
-      "Content-Type": "application/json",
-    },
-    credentials: "include", // Important for cookies
-  }
-
-  if (data && method !== "GET") {
-    options.body = JSON.stringify(data)
-  }
-
-  const response = await fetch(url, options)
-
-  if (!response.ok) {
-    // Handle 401 Unauthorized - redirect to login
-    if (response.status === 401) {
-      window.location.href = "/login"
-      throw new Error("Authentication required")
+  try {
+    let response;
+    switch (method.toUpperCase()) {
+      case "GET":
+        response = await axiosInstance.get(endpoint);
+        break;
+      case "POST":
+        response = await axiosInstance.post(endpoint, data);
+        break;
+      case "PUT":
+        response = await axiosInstance.put(endpoint, data);
+        break;
+      case "DELETE":
+        response = await axiosInstance.delete(endpoint);
+        break;
+      default:
+        throw new Error(`Unsupported HTTP method: ${method}`);
     }
 
-    // Handle other errors
-    const errorData = await response.json().catch(() => ({}))
-    throw new Error(errorData.message || `API request failed with status ${response.status}`)
+    // Axios automatically parses JSON responses.
+    // For 204 No Content, response.data will be undefined, which is fine.
+    return response.data as T;
+
+  } catch (error: any) {
+    // The interceptor already handles 401 redirects.
+    // For other errors, you can log or throw them as needed.
+    console.error("API Request Error:", error);
+    if (error.response && error.response.data && error.response.data.message) {
+      throw new Error(error.response.data.message);
+    } else {
+      throw new Error(`API request failed: ${error.message || 'Unknown error'}`);
+    }
   }
-
-  // For 204 No Content
-  if (response.status === 204) {
-    return {} as T
-  }
-
-  return await response.json()
 }
 
-// Types
-export interface Space {
-  id: string
-  name: string
-  color: string
-  isPrivate: boolean
-  teamId: string
-}
-
-export interface Team {
-  id: string
-  name: string
-  color: string
-  spaces: Space[]
-}
-
-export type TaskPriority = "URGENT" | "HIGH" | "NORMAL" | "LOW"
-export type TaskStatus = "TO_DO" | "IN_PROGRESS" | "COMPLETE" | "CANCELED"
-
-export interface Task {
-  id: string
-  name: string
-  description?: string
-  status: TaskStatus
-  priority: TaskPriority
-  assigneeId?: string
-  dueDate?: string
-  spaceId: string
-  parentTaskId?: string
-  tags?: string[]
-  timeEstimate?: number
-  timeSpent?: number
-}
-
-export interface User {
-  id: string
-  email: string
-  fullName: string
-  role: "ADMIN" | "MEMBER" | "GUEST"
-  profilePicture?: string
-}
-
-// API functions
 export const api = {
-  // Teams
-  getTeams: () => apiRequest<Team[]>("/teams"),
-  getTeam: (id: string) => apiRequest<Team>(`/teams/${id}`),
-  createTeam: (data: Omit<Team, "id" | "spaces">) => apiRequest<Team>("/teams", "POST", data),
-  updateTeam: (id: string, data: Partial<Team>) => apiRequest<Team>(`/teams/${id}`, "PUT", data),
-  deleteTeam: (id: string) => apiRequest(`/teams/${id}`, "DELETE"),
+
+  // --- Authentication ---
+  login: (credentials: LoginPayload) => apiRequest<AuthResponse>("/auth/login", "POST", credentials),
+  register: (userData: RegisterPayload) => apiRequest<AuthResponse>("/auth/register", "POST", userData),
+  logout: () => apiRequest<{ message: string }>("/auth/logout", "POST"), // Backend often responds with a message
+  me: () => apiRequest<User>("/auth/me"), // Get current logged-in user's data
+
+  // Workspaces
+  getWorkspaces: () => apiRequest<Workspace[]>("/workspaces"),
+  getWorkspace: (id: string) => apiRequest<Workspace>(`/workspaces/${id}`),
+  createWorkspace: (data: Omit<Workspace, "id" | "spaces">) => apiRequest<Workspace>("/workspaces", "POST", data),
+  updateWorkspace: (id: string, data: Partial<Workspace>) => apiRequest<Workspace>(`/workspaces/${id}`, "PUT", data),
+  deleteWorkspace: (id: string) => apiRequest(`/workspaces/${id}`, "DELETE"),
 
   // Spaces
-  getSpaces: (teamId: string) => apiRequest<Space[]>(`/teams/${teamId}/spaces`),
+  getSpaces: (workspaceId: string) => apiRequest<Space[]>(`/workspaces/${workspaceId}/spaces`),
   getSpace: (id: string) => apiRequest<Space>(`/spaces/${id}`),
   createSpace: (data: Omit<Space, "id">) => apiRequest<Space>("/spaces", "POST", data),
   updateSpace: (id: string, data: Partial<Space>) => apiRequest<Space>(`/spaces/${id}`, "PUT", data),
@@ -108,4 +104,4 @@ export const api = {
   getUsers: () => apiRequest<User[]>("/users"),
   getUser: (id: string) => apiRequest<User>(`/users/${id}`),
   updateUser: (id: string, data: Partial<User>) => apiRequest<User>(`/users/${id}`, "PUT", data),
-}
+};
