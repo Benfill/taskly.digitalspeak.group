@@ -9,6 +9,7 @@ import group.digitalspeak.taskly.model.entity.Status;
 import group.digitalspeak.taskly.model.entity.Tag;
 import group.digitalspeak.taskly.model.entity.Task;
 import group.digitalspeak.taskly.model.entity.TaskList;
+import group.digitalspeak.taskly.model.entity.TaskType;
 import group.digitalspeak.taskly.model.entity.TimeTracking;
 import group.digitalspeak.taskly.model.entity.User;
 import group.digitalspeak.taskly.model.entity.enums.Priority;
@@ -24,6 +25,7 @@ public class TaskResp extends BaseDto {
 	private String name;
 	private String description;
 	private Status status;
+	private TaskType type;
 	private Priority priority;
 	private LocalDateTime dueDate;
 	private LocalDateTime startDate;

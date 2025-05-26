@@ -10,17 +10,21 @@ import org.springframework.stereotype.Service;
 
 import group.digitalspeak.taskly.dto.request.TaskDateDto;
 import group.digitalspeak.taskly.dto.request.TaskReq;
+import group.digitalspeak.taskly.dto.request.TypeAssignmentReq;
+import group.digitalspeak.taskly.dto.response.GlobalResp;
 import group.digitalspeak.taskly.dto.response.TaskResp;
 import group.digitalspeak.taskly.mapper.TaskMapper;
 import group.digitalspeak.taskly.model.entity.Status;
 import group.digitalspeak.taskly.model.entity.Tag;
 import group.digitalspeak.taskly.model.entity.Task;
 import group.digitalspeak.taskly.model.entity.TaskList;
+import group.digitalspeak.taskly.model.entity.TaskType;
 import group.digitalspeak.taskly.model.entity.User;
 import group.digitalspeak.taskly.repository.TaskRepository;
 import group.digitalspeak.taskly.service.ITagService;
 import group.digitalspeak.taskly.service.ITaskListService;
 import group.digitalspeak.taskly.service.ITaskService;
+import group.digitalspeak.taskly.service.ITaskTypeService;
 import group.digitalspeak.taskly.service.IUserService;
 import jakarta.validation.ValidationException;
 
@@ -42,6 +46,9 @@ public class TaskService implements ITaskService {
 	@Autowired
 	private ITaskListService taskListService;
 
+	@Autowired
+	private ITaskTypeService typeService;
+
 	public Task getById(UUID id) {
 		return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Task not found"));
 	}
@@ -58,9 +65,11 @@ public class TaskService implements ITaskService {
 			parent = getById(dto.getParentId());
 			newTask.setParent(parent);
 		}
+		TaskType type = typeService.getById(dto.getTypeId());
 
 		TaskList taskList = taskListService.getById(dto.getTaskListId());
 		newTask.setTaskList(taskList);
+		newTask.setType(type);
 
 		return mapper.entityToDto(newTask);
 
@@ -131,7 +140,6 @@ public class TaskService implements ITaskService {
 
 	@Override
 	public TaskResp addTagToTask(UUID taskId, UUID tagId) {
-
 		Task task = getById(taskId);
 		Tag tag = tagService.getById(tagId);
 
@@ -164,6 +172,17 @@ public class TaskService implements ITaskService {
 	@Override
 	public List<TaskResp> getTasksWithDueDateBetween(TaskDateDto dto) {
 		return mapper.entitiesToDto(repository.findByDueDateBetween(dto.getStart(), dto.getEnd()));
+	}
+
+	@Override
+	public GlobalResp assignTypeToTask(TypeAssignmentReq req) {
+		Task task = getById(req.getTaskId());
+		TaskType type = typeService.getById(req.getTypeId());
+
+		task.setType(type);
+		repository.save(task);
+
+		return GlobalResp.builder().message("Task type assigned successfully").build();
 	}
 
 }
