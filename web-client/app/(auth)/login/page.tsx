@@ -26,7 +26,7 @@ export default function LoginPage() {
     setIsLoading(true)
 
     try {
-      await login(email, password)
+      await login({email, password})
       router.push("/dashboard")
     } catch (err) {
       setError("Invalid email or password. Please try again.")

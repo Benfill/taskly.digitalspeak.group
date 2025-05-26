@@ -1,25 +1,23 @@
 "use client";
 
+import { User } from "@/types/User"; // Ensure this path is correct for your User type
+
+import { LoginPayload, RegisterPayload, AuthResponse } from "@/types/Auth";
+
+
 import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
+import { api } from "./api";
 
-// Types
-export type UserRole = "ADMIN" | "MEMBER" | "GUEST";
-
-export interface User {
-  id: string;
-  email: string;
-  fullName: string;
-  role: UserRole;
-  profilePicture?: string;
-}
-
+// Define the shape of the authentication context
 interface AuthContextType {
   user: User | null;
   isLoading: boolean;
   isAuthenticated: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  // Use LoginPayload type directly for the login function's argument
+  login: (credentials: LoginPayload) => Promise<void>;
   logout: () => Promise<void>;
-  register: (email: string, password: string, fullName: string) => Promise<void>;
+  // Use RegisterPayload type directly for the register function's argument
+  register: (userData: RegisterPayload) => Promise<void>;
 }
 
 // Create context with default values
@@ -41,27 +39,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const checkAuth = async () => {
       try {
-        const response = await fetch("/api/auth/me", {
-          credentials: "include", // Important for cookies
-        });
-
-        // Check if the response is JSON
-        const contentType = response.headers.get("content-type");
-        if (contentType && contentType.includes("application/json")) {
-          if (response.ok) {
-            const userData = await response.json();
-            setUser(userData);
-          } else {
-            // Handle error but don't throw
-            console.log("Auth check returned error status:", response.status);
-            setUser(null);
-          }
-        } else {
-          // Not JSON response, API might not be available
-          console.log("Auth API not available or returned non-JSON response");
-          setUser(null);
-        }
+        // api.me() will automatically send the cookie and handle 401 redirects
+        const currentUser = await api.me();
+        setUser(currentUser);
       } catch (error) {
+        // If api.me() throws an error (e.g., network error, or non-401 API error),
+        // it means the user is not authenticated or there was a problem.
+        // The 401 redirect is handled by the Axios interceptor in api.ts
         console.error("Authentication check failed:", error);
         setUser(null);
       } finally {
@@ -73,26 +57,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // Login function
-  const login = async (email: string, password: string) => {
+  // Now directly accepts LoginPayload
+  const login = async (credentials: LoginPayload) => {
     setIsLoading(true);
     try {
-      const response = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include", // Important for cookies
-        body: JSON.stringify({ email, password }),
-      });
-
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || "Login failed");
-      }
-
-      const userData = await response.json();
-      setUser(userData);
+      // api.login() sends the credentials and your backend sets the cookie
+      const authResponse: AuthResponse = await api.login(credentials);
+      setUser(authResponse.user); // Assuming authResponse has a 'user' property
     } catch (error) {
       console.error("Login error:", error);
-      throw error;
+      setUser(null); // Ensure user is null on login failure
+      throw error; // Re-throw the error for the component to handle
     } finally {
       setIsLoading(false);
     }
@@ -101,36 +76,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Logout function
   const logout = async () => {
     try {
-      await fetch("/api/auth/logout", {
-        method: "POST",
-        credentials: "include",
-      });
-      setUser(null);
+      // api.logout() tells backend to clear the cookie
+      await api.logout();
+      setUser(null); // Clear user state on successful logout
     } catch (error) {
       console.error("Logout error:", error);
+      // Even if logout fails on the backend, we often clear the client-side user state
+      // to avoid inconsistencies, but logging the error is important.
+      setUser(null);
     }
   };
 
   // Register function
-  const register = async (email: string, password: string, fullName: string) => {
+  // Now directly accepts RegisterPayload
+  const register = async (userData: RegisterPayload) => {
     setIsLoading(true);
     try {
-      const response = await fetch("/api/auth/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ email, password, fullName }),
-      });
-
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || "Registration failed");
-      }
-
-      const userData = await response.json();
-      setUser(userData);
+      // api.register() sends user data and backend registers, then sets cookie
+      const authResponse: AuthResponse = await api.register(userData);
+      setUser(authResponse.user); // Assuming authResponse has a 'user' property
     } catch (error) {
       console.error("Registration error:", error);
+      setUser(null); // Ensure user is null on registration failure
       throw error;
     } finally {
       setIsLoading(false);
@@ -140,20 +107,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const authContextValue: AuthContextType = {
     user,
     isLoading,
-    isAuthenticated: !!user,
+    isAuthenticated: !!user, // Simple boolean check if user object exists
     login,
     logout,
     register
   };
 
-  // Use JSX syntax for the Provider
   return (
     <AuthContext.Provider value={authContextValue}>
       {children}
     </AuthContext.Provider>
   );
-
 }
 
 // Custom hook to use auth context
-export const useAuth = () => useContext(AuthContext);
+export const useAuth = () => {
+  const context = useContext(AuthContext);
+  if (context === undefined) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+  return context;
+};
