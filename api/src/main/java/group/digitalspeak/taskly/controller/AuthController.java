@@ -2,6 +2,7 @@ package group.digitalspeak.taskly.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -11,7 +12,7 @@ import group.digitalspeak.taskly.dto.auth.LoginRequestDTO;
 import group.digitalspeak.taskly.dto.auth.RegisterRequestDTO;
 import group.digitalspeak.taskly.dto.auth.UserResponseDTO;
 import group.digitalspeak.taskly.dto.response.GlobalResp;
-import group.digitalspeak.taskly.service.impl.AuthClientService;
+import group.digitalspeak.taskly.service.IAuthClientService;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -20,7 +21,7 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/auth")
 public class AuthController {
 	@Autowired
-	private AuthClientService authClientService;
+	private IAuthClientService authClientService;
 
 	@PostMapping("/login")
 	public ResponseEntity<?> login(@Valid @RequestBody LoginRequestDTO request, HttpServletResponse resp) {
@@ -46,4 +47,11 @@ public class AuthController {
 
 		return ResponseEntity.ok().build();
 	}
+
+	@GetMapping("/me")
+	public ResponseEntity<UserResponseDTO> me() {
+		UserResponseDTO response = authClientService.getCurrentUser();
+		return ResponseEntity.ok(response);
+	}
+
 }
