@@ -3,13 +3,19 @@ package group.digitalspeak.taskly.service.impl;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.rest.webmvc.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
 import group.digitalspeak.taskly.model.entity.User;
+import group.digitalspeak.taskly.repository.UserRepository;
 import group.digitalspeak.taskly.service.IUserService;
 
 @Service
 public class UserService implements IUserService {
+
+	@Autowired
+	private UserRepository repository;
 
 	@Override
 	public User createUser(User user) {
@@ -31,8 +37,7 @@ public class UserService implements IUserService {
 
 	@Override
 	public User getUserById(UUID id) {
-		// TODO Auto-generated method stub
-		return null;
+		return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("User not found"));
 	}
 
 	@Override

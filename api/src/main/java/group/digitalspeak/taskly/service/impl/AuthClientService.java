@@ -30,7 +30,10 @@ import group.digitalspeak.taskly.dto.auth.RegisterRequestDTO;
 import group.digitalspeak.taskly.dto.auth.UserResponseDTO;
 import group.digitalspeak.taskly.dto.response.GlobalResp;
 import group.digitalspeak.taskly.exception.AuthenticationException;
+import group.digitalspeak.taskly.mapper.UserMapper;
+import group.digitalspeak.taskly.model.entity.User;
 import group.digitalspeak.taskly.service.IAuthClientService;
+import group.digitalspeak.taskly.service.IUserService;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -41,6 +44,12 @@ public class AuthClientService implements IAuthClientService {
 
 	@Autowired
 	private RestTemplate restTemplate;
+
+	@Autowired
+	private IUserService userService;
+
+	@Autowired
+	private UserMapper userMapper;
 
 	@Value("${app.auth.service.url:http://localhost:8081}")
 	private String authServiceUrl;
@@ -74,7 +83,7 @@ public class AuthClientService implements IAuthClientService {
 			throw new AuthenticationException("Invalid credentials or account not found");
 		} catch (Exception ex) {
 			logger.error("An error occurred during login", ex);
-			throw new ServiceException("Authentication service unavailable");
+			throw new ServiceException("Authentication service: " + ex.getMessage());
 		}
 	}
 
@@ -108,7 +117,7 @@ public class AuthClientService implements IAuthClientService {
 			throw new ServiceException(errorMessage);
 		} catch (Exception ex) {
 			logger.error("An error occurred during registration", ex);
-			throw new ServiceException("Registration service unavailable");
+			throw new ServiceException("Registration service: " + ex.getMessage());
 		}
 	}
 
@@ -183,6 +192,12 @@ public class AuthClientService implements IAuthClientService {
 			logger.error("Error validating token", e);
 			throw new AuthenticationException("Invalid token");
 		}
+	}
+
+	@Override
+	public UserResponseDTO getCurrentUser() {
+		User user = userService.getUserById(getCurrentUserId());
+		return userMapper.entityToDto(user);
 	}
 
 }

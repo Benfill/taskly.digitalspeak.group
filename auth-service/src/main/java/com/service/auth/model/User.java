@@ -1,22 +1,16 @@
 package com.service.auth.model;
 
-import java.time.Instant;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Set;
-import java.util.UUID;
 
-import org.hibernate.annotations.UuidGenerator;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
-import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
-import jakarta.persistence.PrePersist;
-import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -24,23 +18,18 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 import lombok.ToString;
+import lombok.experimental.SuperBuilder;
 
-@Getter
-@Setter
-@Data
-@Builder
-@NoArgsConstructor
+@SuperBuilder
 @AllArgsConstructor
+@NoArgsConstructor
 @Entity
+@Data
+@EqualsAndHashCode(callSuper = false)
 @Table(name = "users")
-public class User implements UserDetails {
-	@Id
-	@UuidGenerator
-	private UUID id;
+public class User extends BaseEntity implements UserDetails {
 
 	@Column(name = "email", nullable = false, unique = true)
 	@NotBlank(message = "email is required")
@@ -69,18 +58,14 @@ public class User implements UserDetails {
 
 	// Authentication fields
 	@Column(name = "enabled")
+	@Builder.Default
 	private boolean enabled = true;
-
+	@Builder.Default
 	@Column(name = "using_2fa")
 	private boolean using2FA = false;
 
 	@Column(name = "secret_2fa")
 	private String secret2FA;
-
-	@Column(updatable = false)
-	private Instant createdAt;
-
-	private Instant updatedAt;
 
 	@OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
 	@ToString.Exclude
@@ -110,17 +95,6 @@ public class User implements UserDetails {
 	@Override
 	public boolean isCredentialsNonExpired() {
 		return true;
-	}
-
-	@PrePersist
-	protected void onCreate() {
-		createdAt = Instant.now();
-		updatedAt = Instant.now();
-	}
-
-	@PreUpdate
-	protected void onUpdate() {
-		updatedAt = Instant.now();
 	}
 
 	@Override

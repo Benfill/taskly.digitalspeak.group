@@ -1,5 +1,8 @@
 package com.service.auth.mapper;
 
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -14,7 +17,7 @@ import com.service.auth.dto.RoleDTOs;
 import com.service.auth.model.Application;
 import com.service.auth.model.Role;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", config = CentralMapperConfig.class)
 public interface ApplicationMapper {
 
 	@Mapping(target = "id", ignore = true)
@@ -37,5 +40,14 @@ public interface ApplicationMapper {
 		}
 		return roles.stream().map(role -> RoleDTOs.SimpleResponse.builder().id(role.getId()).name(role.getName())
 				.description(role.getDescription()).build()).collect(Collectors.toSet());
+	}
+
+	// Type conversion methods
+	default Instant map(LocalDateTime localDateTime) {
+		return localDateTime != null ? localDateTime.toInstant(ZoneOffset.UTC) : null;
+	}
+
+	default LocalDateTime map(Instant instant) {
+		return instant != null ? LocalDateTime.ofInstant(instant, ZoneOffset.UTC) : null;
 	}
 }
