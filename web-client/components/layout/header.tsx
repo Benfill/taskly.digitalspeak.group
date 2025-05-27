@@ -17,10 +17,14 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
+import { useRouter } from "next/navigation"
+import Loader from "../loader"
 
 export function Header() {
-  const { user, logout } = useAuth()
+  const { user, logout} = useAuth()
   const [searchQuery, setSearchQuery] = useState("")
+  const [loading, setIsLoading] = useState(false);
+  const router = useRouter();
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
@@ -34,6 +38,24 @@ export function Header() {
       .map((part) => part[0])
       .join("")
       .toUpperCase()
+  }
+
+  const handleLogout = async ()=> {
+    setIsLoading(true)
+    try{
+      await logout()
+    }catch (e){
+      console.error(e);
+    }finally{
+      setTimeout(() => {
+        setIsLoading(false);
+        router.push("/");
+      }, 2000);
+    }
+  }
+
+  if(loading) {
+    return <Loader/>
   }
 
   return (
@@ -83,7 +105,7 @@ export function Header() {
               <Link href="/settings">Settings</Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => logout()}>Log out</DropdownMenuItem>
+            <DropdownMenuItem onClick={handleLogout}>Log out</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
