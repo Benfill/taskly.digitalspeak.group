@@ -15,7 +15,8 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 export default function RegisterPage() {
   const router = useRouter()
   const { register } = useAuth()
-  const [fullName, setFullName] = useState("")
+  const [firstName, setFirstName] = useState("")
+  const [lastName, setLastName] = useState("")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
@@ -34,9 +35,11 @@ export default function RegisterPage() {
     setIsLoading(true)
 
     try {
-      await register(email, password, fullName)
+      await register({email, password, firstName, lastName})
       router.push("/dashboard")
     } catch (err) {
+      console.log(err);
+      
       setError("Registration failed. Please try again.")
     } finally {
       setIsLoading(false)
@@ -58,13 +61,22 @@ export default function RegisterPage() {
               </Alert>
             )}
             <div className="space-y-2">
-              <Label htmlFor="fullName">Full Name</Label>
+              <Label htmlFor="firstName">First Name</Label>
               <Input
-                id="fullName"
-                placeholder="John Doe"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
+                id="firstName"
+                placeholder="John"
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
                 required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="lastName">Last Name <span className="text-sm">(Optional)</span> </Label>
+              <Input
+                id="lastName"
+                placeholder="Doe"
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
               />
             </div>
             <div className="space-y-2">
