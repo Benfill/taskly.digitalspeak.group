@@ -7,7 +7,8 @@ export interface LoginPayload {
 }
 
 export interface RegisterPayload {
-  username: string; // Or name, adjust as per your backend
+  firstName: string;
+  lastName?: string;
   email: string;
   password: string;
 }
