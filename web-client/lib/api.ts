@@ -81,13 +81,14 @@ export const api = {
 
   // Workspaces
   getWorkspaces: () => apiRequest<Workspace[]>("/workspaces"),
+  getMemberWorkspaces: () => apiRequest<Workspace[]>("/workspaces/member"),
   getWorkspace: (id: string) => apiRequest<Workspace>(`/workspaces/${id}`),
   createWorkspace: (data: Omit<Workspace, "id" | "spaces">) => apiRequest<Workspace>("/workspaces", "POST", data),
   updateWorkspace: (id: string, data: Partial<Workspace>) => apiRequest<Workspace>(`/workspaces/${id}`, "PUT", data),
   deleteWorkspace: (id: string) => apiRequest(`/workspaces/${id}`, "DELETE"),
 
   // Spaces
-  getSpaces: (workspaceId: string) => apiRequest<Space[]>(`/workspaces/${workspaceId}/spaces`),
+  getSpaces: (workspaceId: string) => apiRequest<Space[]>(`/spaces/workspace/${workspaceId}`),
   getSpace: (id: string) => apiRequest<Space>(`/spaces/${id}`),
   createSpace: (data: Omit<Space, "id">) => apiRequest<Space>("/spaces", "POST", data),
   updateSpace: (id: string, data: Partial<Space>) => apiRequest<Space>(`/spaces/${id}`, "PUT", data),

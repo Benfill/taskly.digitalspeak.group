@@ -8,6 +8,10 @@ import { cn } from "@/lib/utils"
 
 import { Button } from "@/components/ui/button"
 import { Space } from "@/types/Space"
+import { WorkspaceSelector } from "../workspace/workspace-selector"
+import { api } from "@/lib/api"
+import { useWorkspace } from "@/lib/workspaceContext"
+import Loader from "../loader"
 
 
 
@@ -16,11 +20,25 @@ export function Sidebar() {
   const pathname = usePathname()
   const [spaces, setSpaces] = useState<Space[] | []>([])
   const [expandedSpaces, setExpandedSpaces] = useState<Record<string, boolean>>({})
+  const {currentWorkspace, isLoading} = useWorkspace()
+  const [loading, setLoading] = useState(false)
 
 
   useEffect(() => {
-    
-  })
+    setLoading(true)
+    const fetchSpaces = async ()=> {
+      try {
+        const resp = await api.getSpaces(currentWorkspace!.id)
+        setSpaces(resp)
+      } catch (error) {
+        
+      } finally {
+        setLoading(false)
+      }
+      
+    }
+    fetchSpaces()
+  }, [])
 
 
   const toggleSpace = (spaceId: string) => {
@@ -30,12 +48,14 @@ export function Sidebar() {
     }))
   }
 
+
   return (
     <div className="h-screen w-64 bg-gray-50 border-r flex flex-col">
       <div className="p-4 border-b">
         <Link href="/dashboard" className="flex items-center gap-2 font-bold text-xl">
           <span className="text-primary">Taskly</span>
         </Link>
+         <WorkspaceSelector />
       </div>
 
       <div className="flex-1 overflow-auto p-2">
