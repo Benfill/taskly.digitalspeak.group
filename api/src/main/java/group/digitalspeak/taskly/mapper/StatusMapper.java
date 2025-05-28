@@ -9,14 +9,16 @@ import group.digitalspeak.taskly.dto.request.StatusReq;
 import group.digitalspeak.taskly.dto.response.StatusResp;
 import group.digitalspeak.taskly.model.entity.Status;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", uses = { TaskTypeMapper.class }) // Removed SpaceMapper from uses
 public interface StatusMapper {
-
 	@Mapping(target = "id", source = "entity.id")
+	@Mapping(target = "createdAt", source = "entity.createdAt")
+	@Mapping(target = "updatedAt", source = "entity.updatedAt")
+	@Mapping(target = "type", source = "entity.type")
+	@Mapping(target = "spaceId", source = "entity.space.id") // Map to ID
 	StatusResp entityToDto(Status entity);
 
-	Status dtoToEntity(StatusReq savedStatus);
+	Status dtoToEntity(StatusReq req);
 
-	@Mapping(target = "updatedAt", source = "entity.updatedAt")
 	List<StatusResp> entitiesToDto(List<Status> entities);
 }

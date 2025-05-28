@@ -2,12 +2,8 @@ package group.digitalspeak.taskly.dto.response;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID; // Added for UUID workspaceId
 
-import group.digitalspeak.taskly.model.entity.CustomField;
-import group.digitalspeak.taskly.model.entity.Folder;
-import group.digitalspeak.taskly.model.entity.Status;
-import group.digitalspeak.taskly.model.entity.TaskList;
-import group.digitalspeak.taskly.model.entity.Workspace;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -17,22 +13,13 @@ import lombok.NoArgsConstructor;
 @Data
 public class SpaceResp extends BaseDto {
 	private String name;
-
 	private String color;
-
 	private Boolean isPrivate;
-
-	private Workspace workspace;
-
+	private UUID workspaceId; // Changed from WorkspaceResp to UUID workspaceId
 	private List<String> enabledFeatures;
-
 	private Map<String, Object> settings;
-
-	private List<TaskList> lists;
-
-	private List<Folder> folders;
-
-	private List<Status> statuses;
-
-	private List<CustomField> customFields;
+	private List<TaskListResp> lists;
+	private List<FolderResp> folders;
+	private List<StatusResp> statuses;
+	private List<CustomFieldResp> customFields;
 }

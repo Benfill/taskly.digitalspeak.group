@@ -9,6 +9,7 @@ import org.springframework.data.rest.webmvc.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import group.digitalspeak.taskly.dto.auth.UserResponseDTO;
 import group.digitalspeak.taskly.dto.request.WorkspaceReq;
 import group.digitalspeak.taskly.dto.response.WorkspaceResp;
 import group.digitalspeak.taskly.mapper.WorkspaceMapper;
@@ -240,5 +241,11 @@ public class WorkspaceService implements IWorkspaceService {
 
 		return workspaceRepository.findById(id)
 				.orElseThrow(() -> new ResourceNotFoundException("Workspace not found with id: " + id));
+	}
+
+	@Override
+	public List<WorkspaceResp> getAllWorkspacesByUser() {
+		UserResponseDTO user = authService.getCurrentUser();
+		return mapper.entitiesToDto(workspaceRepository.findByMember(user.getId()));
 	}
 }

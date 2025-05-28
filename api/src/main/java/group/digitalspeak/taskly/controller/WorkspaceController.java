@@ -64,6 +64,12 @@ public class WorkspaceController {
 		return ResponseEntity.ok(workspaces);
 	}
 
+	@GetMapping("/member")
+	public ResponseEntity<List<WorkspaceResp>> getAllWorkspacesByMember() {
+		List<WorkspaceResp> workspaces = workspaceService.getAllWorkspacesByUser();
+		return ResponseEntity.ok(workspaces);
+	}
+
 	@GetMapping("/search")
 	public ResponseEntity<List<WorkspaceResp>> searchWorkspacesByName(@RequestParam String name) {
 		List<WorkspaceResp> workspaces = workspaceService.searchWorkspacesByName(name);
