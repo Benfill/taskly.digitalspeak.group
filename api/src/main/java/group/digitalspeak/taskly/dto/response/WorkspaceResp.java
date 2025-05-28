@@ -4,8 +4,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import group.digitalspeak.taskly.model.entity.Space;
-import group.digitalspeak.taskly.model.entity.WorkspaceMember;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -19,7 +17,7 @@ public class WorkspaceResp extends BaseDto {
 	private String avatar;
 	private String description;
 	private Map<String, Object> settings;
-	private List<Space> spaces;
-	private List<WorkspaceMember> members;
+	private List<SpaceResp> spaces; // Changed from List<Space> to List<SpaceResp>
+	private List<WorkspaceMemberResp> members; // Changed from List<WorkspaceMember> to List<WorkspaceMemberResp>
 	private UUID creatorId;
 }

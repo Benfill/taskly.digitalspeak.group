@@ -61,7 +61,7 @@ public class Workspace extends BaseEntity {
 	private List<WorkspaceMember> members;
 
 	// Helper method to initialize the members list if it's null
-	private List<WorkspaceMember> getMembers() {
+	public List<WorkspaceMember> getMembers() {
 		if (members == null) {
 			members = new ArrayList<>();
 		}
@@ -82,9 +82,5 @@ public class Workspace extends BaseEntity {
 
 	public List<WorkspaceMember> addMember(UUID userId, WorkspaceRole role) {
 		return getMembers();
-	}
-
-	public void removeMember(UUID userId) {
-		// Implementation will be handled in the service layer
 	}
 }

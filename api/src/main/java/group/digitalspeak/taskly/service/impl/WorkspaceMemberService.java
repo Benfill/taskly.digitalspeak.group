@@ -24,10 +24,10 @@ public class WorkspaceMemberService implements IWorkspaceMemberService {
 
 	@Autowired
 	private WorkspaceMemberRepository memberRepository;
-	
+
 	@Autowired
 	private WorkspaceRepository workspaceRepository;
-	
+
 	@Autowired
 	private UserRepository userRepository;
 
@@ -37,34 +37,34 @@ public class WorkspaceMemberService implements IWorkspaceMemberService {
 		if (workspaceId == null) {
 			throw new ValidationException("Workspace ID cannot be null");
 		}
-		
+
 		if (userId == null) {
 			throw new ValidationException("User ID cannot be null");
 		}
-		
+
 		if (role == null) {
 			throw new ValidationException("Role cannot be null");
 		}
-		
+
 		// Check if user and workspace exist
 		User user = userRepository.findById(userId)
 				.orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
-		
+
 		Workspace workspace = workspaceRepository.findById(workspaceId)
 				.orElseThrow(() -> new ResourceNotFoundException("Workspace not found with id: " + workspaceId));
-		
+
 		// Check if user is already a member
 		if (memberRepository.findByWorkspaceIdAndUserId(workspaceId, userId).isPresent()) {
 			throw new ValidationException("User is already a member of this workspace");
 		}
-		
+
 		// Create new member
 		WorkspaceMember member = new WorkspaceMember();
 		member.setUser(user);
 		member.setWorkspace(workspace);
 		member.setRole(role);
 		member.setJoinedAt(LocalDateTime.now());
-		
+
 		return memberRepository.save(member);
 	}
 
@@ -74,20 +74,20 @@ public class WorkspaceMemberService implements IWorkspaceMemberService {
 		if (workspaceId == null) {
 			throw new ValidationException("Workspace ID cannot be null");
 		}
-		
+
 		if (userId == null) {
 			throw new ValidationException("User ID cannot be null");
 		}
-		
+
 		// Find the member
 		WorkspaceMember member = memberRepository.findByWorkspaceIdAndUserId(workspaceId, userId)
 				.orElseThrow(() -> new ValidationException("User is not a member of this workspace"));
-		
+
 		// Check if the user is the owner
 		if (member.getRole() == WorkspaceRole.OWNER) {
 			throw new ValidationException("Cannot remove the workspace owner");
 		}
-		
+
 		// Remove the member
 		memberRepository.delete(member);
 	}
@@ -98,27 +98,27 @@ public class WorkspaceMemberService implements IWorkspaceMemberService {
 		if (workspaceId == null) {
 			throw new ValidationException("Workspace ID cannot be null");
 		}
-		
+
 		if (userId == null) {
 			throw new ValidationException("User ID cannot be null");
 		}
-		
+
 		if (newRole == null) {
 			throw new ValidationException("New role cannot be null");
 		}
-		
+
 		// Find the member
 		WorkspaceMember member = memberRepository.findByWorkspaceIdAndUserId(workspaceId, userId)
 				.orElseThrow(() -> new ValidationException("User is not a member of this workspace"));
-		
+
 		// Check if trying to change the owner's role
 		if (member.getRole() == WorkspaceRole.OWNER) {
 			throw new ValidationException("Cannot change the workspace owner's role");
 		}
-		
+
 		// Update the role
 		member.setRole(newRole);
-		
+
 		return memberRepository.save(member);
 	}
 
@@ -127,12 +127,12 @@ public class WorkspaceMemberService implements IWorkspaceMemberService {
 		if (workspaceId == null) {
 			throw new ValidationException("Workspace ID cannot be null");
 		}
-		
+
 		// Check if workspace exists
 		if (!workspaceRepository.existsById(workspaceId)) {
 			throw new ResourceNotFoundException("Workspace not found with id: " + workspaceId);
 		}
-		
+
 		return memberRepository.findByWorkspaceId(workspaceId);
 	}
 
@@ -141,12 +141,10 @@ public class WorkspaceMemberService implements IWorkspaceMemberService {
 		if (workspaceId == null || userId == null) {
 			return false;
 		}
-		
-		return memberRepository.findByWorkspaceIdAndUserId(workspaceId, userId)
-				.map(member -> {
-					WorkspaceRole role = member.getRole();
-					return role == WorkspaceRole.ADMIN || role == WorkspaceRole.OWNER;
-				})
-				.orElse(false);
+
+		return memberRepository.findByWorkspaceIdAndUserId(workspaceId, userId).map(member -> {
+			WorkspaceRole role = member.getRole();
+			return role == WorkspaceRole.ADMIN || role == WorkspaceRole.OWNER;
+		}).orElse(false);
 	}
 }

@@ -2,10 +2,8 @@ package group.digitalspeak.taskly.dto.response;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID; // Added for UUID parentId/subfolderIds
 
-import group.digitalspeak.taskly.model.entity.Folder;
-import group.digitalspeak.taskly.model.entity.Space;
-import group.digitalspeak.taskly.model.entity.TaskList;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -16,9 +14,9 @@ import lombok.NoArgsConstructor;
 public class FolderResp extends BaseDto {
 	private String name;
 	private Boolean isHidden;
-	private Space space;
-	private List<TaskList> lists;
+	private UUID spaceId; // Changed from SpaceResp to UUID spaceId to break cycle
+	private List<TaskListResp> lists;
+	private UUID parentId; // Changed from FolderResp to UUID parentId to break self-referencing cycle
+	private List<UUID> subfolderIds; // Changed from List<FolderResp> to List<UUID> to break self-referencing cycle
 	private Map<String, Object> settings;
-	private Folder parent;
-	private List<Folder> subfolders;
 }

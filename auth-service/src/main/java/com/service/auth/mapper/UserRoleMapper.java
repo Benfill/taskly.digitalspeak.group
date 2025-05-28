@@ -1,12 +1,16 @@
 package com.service.auth.mapper;
 
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
 import com.service.auth.dto.UserRoleDTOs;
 import com.service.auth.model.UserRole;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", config = CentralMapperConfig.class)
 public interface UserRoleMapper {
 
 	@Mapping(target = "id", ignore = true)
@@ -23,4 +27,13 @@ public interface UserRoleMapper {
 	@Mapping(target = "applicationId", source = "application.id")
 	@Mapping(target = "applicationName", source = "application.name")
 	UserRoleDTOs.Response toDto(UserRole entity);
+
+	// Type conversion methods
+	default Instant map(LocalDateTime localDateTime) {
+		return localDateTime != null ? localDateTime.toInstant(ZoneOffset.UTC) : null;
+	}
+
+	default LocalDateTime map(Instant instant) {
+		return instant != null ? LocalDateTime.ofInstant(instant, ZoneOffset.UTC) : null;
+	}
 }

@@ -1,6 +1,5 @@
 package com.service.auth.dto;
 
-import java.time.Instant;
 import java.util.Set;
 import java.util.UUID;
 
@@ -69,8 +68,6 @@ public class UserDTOs {
 		private String profilePictureUrl;
 		private boolean enabled;
 		private boolean using2FA;
-		private Instant createdAt;
-		private Instant updatedAt;
 		private Set<UserRoleDTOs.Response> userRoles;
 	}
 

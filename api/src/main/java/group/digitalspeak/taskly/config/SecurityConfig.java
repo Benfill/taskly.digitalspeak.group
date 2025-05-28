@@ -4,6 +4,7 @@ import java.util.Arrays;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -34,8 +35,13 @@ public class SecurityConfig {
 		http.csrf(csrf -> csrf.disable()).cors(cors -> cors.configurationSource(corsConfigurationSource()))
 				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 				.addFilterBefore(jwtValidationFilter, UsernamePasswordAuthenticationFilter.class)
-				.authorizeHttpRequests(auth -> auth.requestMatchers("/api/auth/**").permitAll()
-						.requestMatchers("/api/public/**").permitAll().anyRequest().authenticated());
+				.authorizeHttpRequests(auth -> auth
+						// Allow OPTIONS requests for all paths (preflight requests)
+						.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+						// Allow specific API paths without authentication
+						.requestMatchers("/api/auth/**").permitAll().requestMatchers("/api/public/**").permitAll()
+						// All other requests require authentication
+						.anyRequest().authenticated());
 
 		return http.build();
 	}

@@ -1,33 +1,23 @@
 package com.service.auth.model;
 
-import java.time.Instant;
-import java.util.UUID;
-
-import org.hibernate.annotations.UuidGenerator;
-
-import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.PrePersist;
-import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
 
-@Data
-@Builder
-@NoArgsConstructor
+@SuperBuilder
 @AllArgsConstructor
+@NoArgsConstructor
 @Entity
+@Data
+@EqualsAndHashCode(callSuper = false)
 @Table(name = "user_roles")
-public class UserRole {
-	@Id
-	@UuidGenerator
-	private UUID id;
+public class UserRole extends BaseEntity {
 
 	@ManyToOne
 	@JoinColumn(name = "user_id", nullable = false)
@@ -41,19 +31,4 @@ public class UserRole {
 	@JoinColumn(name = "application_id", nullable = false)
 	private Application application;
 
-	@Column(updatable = false)
-	private Instant createdAt;
-
-	private Instant updatedAt;
-
-	@PrePersist
-	protected void onCreate() {
-		this.createdAt = Instant.now();
-		this.updatedAt = Instant.now();
-	}
-
-	@PreUpdate
-	protected void onUpdate() {
-		this.updatedAt = Instant.now();
-	}
 }

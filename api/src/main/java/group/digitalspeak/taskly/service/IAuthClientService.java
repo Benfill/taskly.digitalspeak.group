@@ -18,5 +18,7 @@ public interface IAuthClientService {
 
 	UUID getCurrentUserId();
 
+	UserResponseDTO getCurrentUser();
+
 	public UUID validateTokenAndGetUserId(String token);
 }

@@ -1,6 +1,7 @@
 package group.digitalspeak.taskly.dto.response;
 
-import group.digitalspeak.taskly.model.entity.Space;
+import java.util.UUID;
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -11,5 +12,5 @@ import lombok.NoArgsConstructor;
 public class TagResp extends BaseDto {
 	private String name;
 	private String color;
-	private Space space;
+	private UUID spaceId; // Changed from SpaceResp to UUID spaceId
 }
