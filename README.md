@@ -1,81 +1,138 @@
-# Taskly Application
+# 🧠 Taskly - A Task Management Platform
 
-## Architecture
+Taskly is an advanced project and task management platform developed as part of an internship at [Digital Speak Group](https://digitalspeakgroup.com). Inspired by tools like ClickUp, Taskly empowers teams to collaborate, manage workspaces, create tasks, and track progress — all in a modular and scalable architecture.
 
-The Taskly application consists of three main components:
+## 🏗️ Project Architecture
 
-1. **API Service** - The main application handling task management
-2. **Auth Service** - A separate authentication service handling user authentication and authorization
-3. **PostgreSQL Database** - Shared database for both services
+- **Backend:** Spring Boot (Java 17)
+- **Frontend:** Next.js (WIP)
+- **Authentication:** Custom Spring Boot-based Auth Service (integrated via Maven dependency/JAR)
+- **Database:** PostgreSQL (recommended)
+- **Security:** JWT authentication, role-based access control
+- **Modular:** Clean package structure with DTOs, mappers, services, repositories
 
-## Requirements
+---
 
-- Docker
-- Docker Compose
+## 📦 Features
 
-## Running the Application
+### ✅ Core Modules
+- 🛠 **Create & Manage Tasks**
+- 🗂 **Spaces, Views & Folders**
+- 🧩 **Custom Fields & Tags**
+- 🧑‍🤝‍🧑 **Team & Member Roles**
+- 🔐 **Secure Auth with Custom Auth Module**
+- 🔁 **Task Progress Tracking**
+- 💬 **Comments & Notifications**
+- ⏱ **Time Tracking**
 
-1. Clone the repository:
-   ```
-   git clone https://github.com/benfill/taskly.digitalspeak.group.git
-   cd taskly.digitalspeak.group
-   ```
+### 🛡️ Roles & Permissions
+| Role   | Access Level |
+|--------|--------------|
+| Admin  | Full control: manage users, roles, tasks, settings |
+| Member | Can collaborate, create tasks, and track work |
+| Guest  | Limited access to public spaces/tasks |
 
-2. Start the application using Docker Compose:
-   ```
-   docker-compose up -d
-   ```
+---
 
-3. The services will be available at:
-   - Main API: http://localhost:8080
-   - Auth Service: http://localhost:8081
+## 📂 Folder Structure (Backend)
 
-## API Endpoints
-
-### Authentication
-
-- **Register**: `POST /api/auth/register`
-  ```json
-  {
-    "email": "user@example.com",
-    "password": "password123",
-    "firstName": "John",
-    "lastName": "Doe"
-  }
-  ```
-
-- **Login**: `POST /api/auth/login`
-  ```json
-  {
-    "email": "user@example.com",
-    "password": "password123"
-  }
-  ```
-
-## Development
-
-### Building Individual Services
-
-To build the API service:
+```plaintext
+src/
+└── main/
+    └── java/group/digitalspeak/taskly/
+        ├── configs/
+        ├── controller/
+        ├── dto/
+        ├── exception/
+        ├── mapper/
+        ├── model/
+        │   └── entity/
+        │       ├── enums/
+        │       └── *.java (Entities)
+        ├── repository/
+        ├── security/service/
+        ├── service/
+        ├── validation/
+        └── TasklyApplication.java
 ```
+
+---
+
+## 🧱 Entity Overview
+
+Key Entities include:
+
+- `User`, `Team`, `Workspace`, `WorkspaceMember`
+- `Task`, `Comment`, `Status`, `Notification`
+- `TimeTracking`, `Tag`, `CustomField`, `Folder`, `View`, `List`
+
+See [Class Diagram](./Docs/taskly_class_diagram.png) for details.
+
+---
+
+## 🧑‍💻 Use Case Diagram
+
+Taskly supports a wide range of use cases such as:
+
+- Task creation, assignment, and customization
+- Space and role configuration
+- Progress tracking and notifications
+
+See [Use Case Diagram](./Docs/taskly_use_case.png)
+
+---
+
+## 🔐 Custom Auth Service
+
+A standalone authentication and authorization service is provided as a separate **Spring Boot module** and integrated into Taskly via:
+
+- Maven dependency or direct JAR import
+- JWT-based stateless authentication
+- Token validation filters and role-checks
+- Secure endpoints with granular access control
+
+This ensures modularity, reusability, and centralized user management across future services.
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+- Java 17+
+- Maven 3.8+
+- PostgreSQL
+- Node.js (for frontend)
+
+### Setup (Backend)
+
+```bash
+# Clone the repository
+git clone https://github.com/Benfill/taskly-digitalspeak-group.git
+cd taskly-digitalspeak-group
+
+# Run backend
 cd api
-mvn clean install
+./mvnw spring-boot:run
 ```
 
-To build the Auth service:
-```
-cd auth-service
-mvn clean install
-```
+> Make sure to configure database connection in `application.yml`.
 
-## Troubleshooting
+---
 
-If you encounter issues with the auth service, check the logs:
-```
-docker-compose logs auth-service
-```
+## 🧑‍🎓 About the Developer
 
-For database issues:
-```
-docker-compose logs postgres
-``` 
+Hi! I'm **Anass Benfillous**, an intern at Digital Speak Group. During this internship, I handled the development of Taskly, including:
+
+- Full Spring Boot API structure
+- Independent Auth microservice
+- Diagrams (UML, use case, class)
+- RESTful endpoints and layered architecture
+- Nextjs For frontend
+
+The frontend will be developed using **Next.js** and integrated soon.
+
+---
+
+## 📃 License
+
+MIT License © 2025 Digital Speak Group / Anass Benfillous
