@@ -1,7 +1,7 @@
 package group.digitalspeak.taskly.dto.response;
 
-import group.digitalspeak.taskly.model.entity.Space;
-import group.digitalspeak.taskly.model.entity.TaskType;
+import java.util.UUID;
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -14,6 +14,6 @@ public class StatusResp extends BaseDto {
 	private String color;
 	private Boolean isDefault;
 	private Integer orderIndex;
-	private TaskType type;
-	private Space space;
+	private TaskTypeResp type;
+	private UUID spaceId; // Changed from SpaceResp to UUID spaceId
 }

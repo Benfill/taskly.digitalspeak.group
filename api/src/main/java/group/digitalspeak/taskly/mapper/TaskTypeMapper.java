@@ -13,6 +13,8 @@ import group.digitalspeak.taskly.model.entity.TaskType;
 public interface TaskTypeMapper {
 
 	@Mapping(target = "id", source = "entity.id")
+	@Mapping(target = "createdAt", source = "entity.createdAt")
+	@Mapping(target = "updatedAt", source = "entity.updatedAt")
 	TaskTypeResp entityToDto(TaskType entity);
 
 	TaskType dtoToEntity(TaskTypeReq savedTaskType);

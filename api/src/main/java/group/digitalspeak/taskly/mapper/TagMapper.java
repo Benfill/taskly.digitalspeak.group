@@ -9,14 +9,15 @@ import group.digitalspeak.taskly.dto.request.TagReq;
 import group.digitalspeak.taskly.dto.response.TagResp;
 import group.digitalspeak.taskly.model.entity.Tag;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring") // Removed uses = {SpaceMapper.class}
 public interface TagMapper {
-
 	@Mapping(target = "id", source = "entity.id")
+	@Mapping(target = "createdAt", source = "entity.createdAt")
+	@Mapping(target = "updatedAt", source = "entity.updatedAt")
+	@Mapping(target = "spaceId", source = "entity.space.id") // Map to ID
 	TagResp entityToDto(Tag entity);
 
-	Tag dtoToEntity(TagReq savedTag);
+	Tag dtoToEntity(TagReq req);
 
-	@Mapping(target = "updatedAt", source = "entity.updatedAt")
 	List<TagResp> entitiesToDto(List<Tag> entities);
 }

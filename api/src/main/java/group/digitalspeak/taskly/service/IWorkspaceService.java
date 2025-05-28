@@ -28,4 +28,7 @@ public interface IWorkspaceService {
 	void removeMemberFromWorkspace(UUID workspaceId, UUID userId);
 
 	WorkspaceResp getWorkspaceByOwner(UUID id);
+
+	List<WorkspaceResp> getAllWorkspacesByUser();
+
 }
