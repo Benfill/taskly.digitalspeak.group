@@ -1,28 +1,27 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { ChevronDown, ChevronRight, Plus, Settings, Users, Inbox, Calendar, Clock, BarChart2, Home } from "lucide-react"
 import { cn } from "@/lib/utils"
-import type { Team } from "@/lib/api"
+
 import { Button } from "@/components/ui/button"
+import { Space } from "@/types/Space"
 
-interface SidebarProps {
-  teams: Team[]
-}
 
-export function Sidebar({ teams }: SidebarProps) {
+
+
+export function Sidebar() {
   const pathname = usePathname()
-  const [expandedTeams, setExpandedTeams] = useState<Record<string, boolean>>({})
+  const [spaces, setSpaces] = useState<Space[] | []>([])
   const [expandedSpaces, setExpandedSpaces] = useState<Record<string, boolean>>({})
 
-  const toggleTeam = (teamId: string) => {
-    setExpandedTeams((prev) => ({
-      ...prev,
-      [teamId]: !prev[teamId],
-    }))
-  }
+
+  useEffect(() => {
+    
+  })
+
 
   const toggleSpace = (spaceId: string) => {
     setExpandedSpaces((prev) => ({
@@ -99,29 +98,29 @@ export function Sidebar({ teams }: SidebarProps) {
 
         <div className="mt-6">
           <div className="flex items-center justify-between px-3 py-2">
-            <h3 className="text-sm font-semibold text-gray-500">TEAMS</h3>
+            <h3 className="text-sm font-semibold text-gray-500">SPACES</h3>
             <Button variant="ghost" size="icon" className="h-5 w-5">
               <Plus size={14} />
             </Button>
           </div>
 
           <div className="mt-1 space-y-1">
-            {teams.map((team) => (
-              <div key={team.id}>
+            {spaces.map((space) => (
+              <div key={space.id}>
                 <button
-                  onClick={() => toggleTeam(team.id)}
+                  onClick={() => toggleSpace(space.id)}
                   className="w-full flex items-center justify-between px-3 py-2 text-sm font-medium rounded-md hover:bg-gray-100"
                 >
                   <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 rounded-sm" style={{ backgroundColor: team.color }} />
-                    <span>{team.name}</span>
+                    <div className="w-3 h-3 rounded-sm" style={{ backgroundColor: space.color }} />
+                    <span>{space.name}</span>
                   </div>
-                  {expandedTeams[team.id] ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+                  {expandedSpaces[space.id] ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
                 </button>
 
-                {expandedTeams[team.id] && (
+                {expandedSpaces[space.id] && (
                   <div className="ml-4 mt-1 space-y-1">
-                    {team.spaces.map((space) => (
+                    {spaces.map((space) => (
                       <div key={space.id}>
                         <Link
                           href={`/spaces/${space.id}`}
@@ -155,9 +154,9 @@ export function Sidebar({ teams }: SidebarProps) {
             <Settings size={16} />
             <span>Settings</span>
           </Link>
-          <Link href="/team" className="flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900">
+          <Link href="/space" className="flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900">
             <Users size={16} />
-            <span>Team</span>
+            <span>Space</span>
           </Link>
         </div>
       </div>

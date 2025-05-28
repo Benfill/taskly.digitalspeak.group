@@ -84,6 +84,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Even if logout fails on the backend, we often clear the client-side user state
       // to avoid inconsistencies, but logging the error is important.
       setUser(null);
+    } finally {
+      setIsLoading(false)
     }
   };
 

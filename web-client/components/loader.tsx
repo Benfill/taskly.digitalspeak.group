@@ -8,7 +8,7 @@ const Loader = () => {
         <div className="mb-8">
           <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-r from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg">
             <svg 
-              className="w-8 h-8 text-white" 
+              className="w-8 h-8 text-white"
               fill="none" 
               stroke="currentColor" 
               viewBox="0 0 24 24"
