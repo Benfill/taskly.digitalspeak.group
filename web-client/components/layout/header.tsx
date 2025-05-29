@@ -55,7 +55,9 @@ export function Header() {
 
   return (
     <header className="h-12 bg-white border-b border-gray-200 flex items-center justify-between px-4">
-
+        <Link href="/dashboard" className="flex items-center gap-2 font-bold text-xl">
+          <span className="text-primary">Taskly</span>
+        </Link>
 
   {/* Center - Search */}
   <div className="flex-1 max-w-md ">

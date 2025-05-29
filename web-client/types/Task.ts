@@ -1,7 +1,7 @@
+import { BaseType } from "./BaseType"
 import { Status } from "./Status"
 
-export interface Task {
-  id: string
+export interface Task extends BaseType {
   name: string
   description?: string
   status: Status
