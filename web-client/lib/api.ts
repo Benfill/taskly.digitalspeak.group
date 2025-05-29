@@ -96,7 +96,7 @@ export const api = {
   deleteSpace: (id: string) => apiRequest(`/spaces/${id}`, "DELETE"),
 
   // Tasks
-  getTasks: (spaceId: string) => apiRequest<Task[]>(`/spaces/${spaceId}/tasks`),
+  getTasks: (spaceId: string) => apiRequest<Task[]>(`/tasks/list/${spaceId}`),
   getTask: (id: string) => apiRequest<Task>(`/tasks/${id}`),
   createTask: (data: Omit<Task, "id">) => apiRequest<Task>("/tasks", "POST", data),
   updateTask: (id: string, data: Partial<Task>) => apiRequest<Task>(`/tasks/${id}`, "PUT", data),

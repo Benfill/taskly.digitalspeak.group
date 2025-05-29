@@ -1,5 +1,5 @@
 import { BaseType } from "./BaseType";
 
 export interface Status extends BaseType{
-    name:String
+    name:String | any
 }
