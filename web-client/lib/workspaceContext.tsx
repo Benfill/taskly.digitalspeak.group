@@ -10,6 +10,7 @@ interface WorkspaceContextType {
   currentWorkspace: Workspace | null;
   workspaces: Workspace[];
   isLoading: boolean;
+  isWorkspaceModalOpen: boolean;
   error: string | null;
   
   // Workspace management functions
@@ -17,9 +18,10 @@ interface WorkspaceContextType {
   changeWorkspace: (workspaceId: string) => Promise<void>;
   refreshWorkspaces: () => Promise<void>;
   refreshCurrentWorkspace: () => Promise<void>;
+  toggleWorkspaceModal: () => void;
   
   // Workspace CRUD operations
-  createWorkspace: (data: Omit<Workspace, "id" | "spaces">) => Promise<Workspace>;
+  createWorkspace: (data: Partial<Workspace>) => Promise<Workspace>;
   updateWorkspace: (id: string, data: Partial<Workspace>) => Promise<Workspace>;
   deleteWorkspace: (id: string) => Promise<void>;
   
@@ -36,6 +38,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [currentWorkspace, setCurrentWorkspace] = useState<Workspace | null>(null);
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [ isWorkspaceModalOpen,  setIsWorkspaceModalOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Initialize workspaces on mount
@@ -155,7 +158,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   };
 
   // Create new workspace
-  const createWorkspace = async (data: Omit<Workspace, "id" | "spaces">): Promise<Workspace> => {
+  const createWorkspace = async (data: Partial<Workspace>): Promise<Workspace> => {
     try {
       setError(null);
       const newWorkspace = await api.createWorkspace(data);
@@ -236,11 +239,16 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     return workspaces.some(ws => ws.id === workspaceId);
   };
 
+  function toggleWorkspaceModal() {
+        setIsWorkspaceModalOpen(!isWorkspaceModalOpen)
+    }
+
   const workspaceContextValue: WorkspaceContextType = {
     currentWorkspace,
     workspaces,
     isLoading,
     error,
+    isWorkspaceModalOpen,
     setCurrentWorkspace,
     changeWorkspace,
     refreshWorkspaces,
@@ -250,6 +258,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     deleteWorkspace,
     isCurrentWorkspace,
     hasWorkspaceAccess,
+    toggleWorkspaceModal,
   };
 
   return (
@@ -286,7 +295,8 @@ export const useWorkspaceActions = () => {
     updateWorkspace,
     deleteWorkspace,
     refreshWorkspaces,
-    refreshCurrentWorkspace
+    refreshCurrentWorkspace,
+    toggleWorkspaceModal
   } = useWorkspace();
   
   return {
@@ -295,6 +305,7 @@ export const useWorkspaceActions = () => {
     updateWorkspace,
     deleteWorkspace,
     refreshWorkspaces,
-    refreshCurrentWorkspace
+    refreshCurrentWorkspace,
+    toggleWorkspaceModal
   };
 };

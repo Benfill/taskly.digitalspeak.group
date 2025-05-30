@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { CheckCircle2, Clock, AlertCircle, Calendar, BarChart2, Plus } from "lucide-react"
+import { CreateTaskModal } from "@/components/task/create-task-modal"
 
 export default function DashboardPage() {
   const { user } = useAuth()
@@ -35,7 +36,6 @@ export default function DashboardPage() {
           New Task
         </Button>
       </div>
-
       <Tabs defaultValue="overview" value={activeTab} onValueChange={setActiveTab}>
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>

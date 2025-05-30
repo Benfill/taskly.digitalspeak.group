@@ -1,30 +1,37 @@
-import type React from "react"
-import { Sidebar } from "@/components/layout/sidebar"
-import { Header } from "@/components/layout/header"
-import { WorkspaceProvider } from "@/lib/workspaceContext"
+"use client";
 
-
+import type React from "react";
+import { Sidebar } from "@/components/layout/sidebar";
+import { Header } from "@/components/layout/header";
+import { useWorkspace, WorkspaceProvider } from "@/lib/workspaceContext";
+import WorkspaceModal from "@/components/workspace/workspace-creation-modal";
 
 export default function DashboardLayout({
   children,
 }: {
-  children: React.ReactNode
+  children: React.ReactNode;
 }) {
-
-
-
-  
   return (
     <WorkspaceProvider>
-      <div className="bg-gray-100">
-        <Header />
-        <div className="flex">
-          <Sidebar />
-          <div className="flex-1 flex flex-col overflow-hidden">
-            <main className="flex-1 overflow-auto p-4">{children}</main>
-          </div>
+      <DashboardLayoutContent>{children}</DashboardLayoutContent>
+    </WorkspaceProvider>
+  );
+}
+
+// Create a new component to encapsulate the content that needs the context
+function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
+  const { isWorkspaceModalOpen } = useWorkspace(); // Now this is inside the provider's scope
+
+  return (
+    <div className="bg-gray-100">
+      <Header />
+      <div className="flex">
+        <Sidebar />
+        <div className="flex-1 flex flex-col overflow-hidden">
+          {isWorkspaceModalOpen && <WorkspaceModal />}
+          <main className="flex-1 overflow-auto p-4">{children}</main>
         </div>
       </div>
-    </WorkspaceProvider>
-  )
+    </div>
+  );
 }

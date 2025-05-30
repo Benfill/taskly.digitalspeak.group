@@ -33,7 +33,7 @@ export function Sidebar() {
   const [spaces, setSpaces] = useState<Space[]>([])
   const [expandedSpaces, setExpandedSpaces] = useState<Record<string, boolean>>({})
   const [expandedFolders, setExpandedFolders] = useState<Record<string, boolean>>({})
-  const { currentWorkspace, isLoading } = useWorkspace()
+  const { currentWorkspace, isLoading, toggleWorkspaceModal } = useWorkspace()
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
@@ -158,7 +158,7 @@ export function Sidebar() {
   return (
     <div className="h-screen w-64 bg-gray-50 border-r flex flex-col">
       <div className="p-4 border-b">
-        <WorkspaceSelector />
+        <WorkspaceSelector onWorkspaceCreate={toggleWorkspaceModal} />
       </div>
 
       <div className="flex-1 overflow-auto p-2">

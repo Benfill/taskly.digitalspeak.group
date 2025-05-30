@@ -18,7 +18,8 @@ export const WorkspaceSelector: React.FC<WorkspaceSelectorProps> = ({
     workspaces,
     isLoading,
     error,
-    changeWorkspace
+    changeWorkspace,
+    isWorkspaceModalOpen
   } = useWorkspace();
   
   const [isOpen, setIsOpen] = useState(false);

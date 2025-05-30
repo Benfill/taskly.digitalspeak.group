@@ -10,24 +10,28 @@ import { Calendar } from "@/components/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { format } from "date-fns"
 import { CalendarIcon } from "lucide-react"
-import type { Task } from "@/lib/api"
+import { Task } from "@/types/Task"
+import Loader from "../loader"
+import { api } from "@/lib/api"
 
 interface CreateTaskModalProps {
   isOpen: boolean
   onClose: () => void
-  onSave: (task: Omit<Task, "id">) => void
   spaceId: string
+  listId: string
 }
 
-export function CreateTaskModal({ isOpen, onClose, onSave, spaceId }: CreateTaskModalProps) {
+export function CreateTaskModal({ isOpen, onClose, spaceId, listId }: CreateTaskModalProps) {
   const [task, setTask] = useState<Omit<Task, "id">>({
     name: "",
     description: "",
     status: "TO_DO",
     priority: "NORMAL",
     spaceId: spaceId,
+    listId
   })
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined)
+  const [selectedDate, setSelectedDate] = useState<string | number | Date>("")
+    const [isLoading, setIsLoading] = useState(false)
 
   // Mock users for assignee selection
   const users = [
@@ -44,7 +48,7 @@ export function CreateTaskModal({ isOpen, onClose, onSave, spaceId }: CreateTask
   }
 
   const handleSave = () => {
-    onSave(task)
+    saveTask(task)
     onClose()
     // Reset form
     setTask({
@@ -53,9 +57,29 @@ export function CreateTaskModal({ isOpen, onClose, onSave, spaceId }: CreateTask
       status: "TO_DO",
       priority: "NORMAL",
       spaceId: spaceId,
+      listId
     })
-    setSelectedDate(undefined)
+    setSelectedDate("")
   }
+
+    const saveTask = async (task: Omit<Task, "id">) => {
+      setIsLoading(true)
+
+    try {
+      const resp = await api.createTask(task)
+      console.log(resp);
+      
+    } catch (error) {
+      
+    } finally {
+      setIsLoading(false)
+    }
+  }
+  // Loading state
+  if (isLoading) {
+    return <Loader/>
+  
+
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -168,4 +192,5 @@ export function CreateTaskModal({ isOpen, onClose, onSave, spaceId }: CreateTask
       </DialogContent>
     </Dialog>
   )
+}
 }

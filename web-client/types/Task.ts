@@ -5,7 +5,7 @@ export interface Task extends BaseType {
   listId: string
   name: string
   description?: string
-  status: Status
+  status: Status | any
   priority: TaskPriority
   assigneeId?: string
   dueDate?: string
