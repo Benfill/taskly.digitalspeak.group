@@ -1,41 +1,40 @@
-import type React from "react"
-import { Sidebar } from "@/components/layout/sidebar"
-import { Header } from "@/components/layout/header"
+"use client";
 
-// This would normally come from an API call
-const mockTeams = [
-  {
-    id: "1",
-    name: "Marketing Team",
-    color: "#4f46e5",
-    spaces: [
-      { id: "1", name: "Campaign Planning", color: "#10b981", isPrivate: false, teamId: "1" },
-      { id: "2", name: "Content Calendar", color: "#f59e0b", isPrivate: false, teamId: "1" },
-    ],
-  },
-  {
-    id: "2",
-    name: "Engineering",
-    color: "#ef4444",
-    spaces: [
-      { id: "3", name: "Product Roadmap", color: "#3b82f6", isPrivate: false, teamId: "2" },
-      { id: "4", name: "Bug Tracking", color: "#ec4899", isPrivate: false, teamId: "2" },
-    ],
-  },
-]
+import type React from "react";
+import { Sidebar } from "@/components/layout/sidebar";
+import { Header } from "@/components/layout/header";
+import { useWorkspace, WorkspaceProvider } from "@/lib/workspaceContext";
+import WorkspaceModal from "@/components/workspace/workspace-creation-modal";
+import { SpaceProvider } from "@/lib/SpaceContext";
 
 export default function DashboardLayout({
   children,
 }: {
-  children: React.ReactNode
+  children: React.ReactNode;
 }) {
   return (
-    <div className="flex h-screen bg-gray-100">
-      <Sidebar teams={mockTeams} />
-      <div className="flex-1 flex flex-col overflow-hidden">
+    <WorkspaceProvider>
+      <DashboardLayoutContent>{children}</DashboardLayoutContent>
+    </WorkspaceProvider>
+  );
+}
+
+// Create a new component to encapsulate the content that needs the context
+function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
+  const { isWorkspaceModalOpen, currentWorkspaceId } = useWorkspace(); // Now this is inside the provider's scope
+
+  return (
+    <SpaceProvider workspaceId={currentWorkspaceId} >
+      <div className="bg-gray-100">
         <Header />
-        <main className="flex-1 overflow-auto p-4">{children}</main>
+        <div className="flex">
+          <Sidebar />
+          <div className="flex-1 flex flex-col overflow-hidden">
+            {isWorkspaceModalOpen && <WorkspaceModal />}
+            <main className="flex-1 overflow-auto p-4">{children}</main>
+          </div>
+        </div>
       </div>
-    </div>
-  )
+    </SpaceProvider>
+  );
 }

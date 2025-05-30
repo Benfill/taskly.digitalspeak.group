@@ -11,17 +11,17 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import Loader from "@/components/loader"
 
 export default function RegisterPage() {
   const router = useRouter()
-  const { register } = useAuth()
+  const { isLoading, register } = useAuth()
   const [firstName, setFirstName] = useState("")
   const [lastName, setLastName] = useState("")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
   const [error, setError] = useState<string | null>(null)
-  const [isLoading, setIsLoading] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -32,8 +32,6 @@ export default function RegisterPage() {
       return
     }
 
-    setIsLoading(true)
-
     try {
       await register({email, password, firstName, lastName})
       router.push("/dashboard")
@@ -41,11 +39,13 @@ export default function RegisterPage() {
       console.log(err);
       
       setError("Registration failed. Please try again.")
-    } finally {
-      setIsLoading(false)
     }
   }
 
+
+  if(isLoading) {
+    return <Loader/>
+  }
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
       <Card className="w-full max-w-md">

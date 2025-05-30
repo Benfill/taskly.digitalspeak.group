@@ -5,6 +5,7 @@ import { Workspace } from "@/types/Workspace";
 import { Space } from "@/types/Space";
 import { AuthResponse, LoginPayload, RegisterPayload } from '@/types/Auth';
 import { User } from '@/types/User';
+import { TaskList } from '@/types/TaskList';
 
 // Base API URL
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
@@ -81,24 +82,32 @@ export const api = {
 
   // Workspaces
   getWorkspaces: () => apiRequest<Workspace[]>("/workspaces"),
+  getMemberWorkspaces: () => apiRequest<Workspace[]>("/workspaces/member"),
   getWorkspace: (id: string) => apiRequest<Workspace>(`/workspaces/${id}`),
-  createWorkspace: (data: Omit<Workspace, "id" | "spaces">) => apiRequest<Workspace>("/workspaces", "POST", data),
+  createWorkspace: (data: Partial<Workspace>) => apiRequest<Workspace>("/workspaces", "POST", data),
   updateWorkspace: (id: string, data: Partial<Workspace>) => apiRequest<Workspace>(`/workspaces/${id}`, "PUT", data),
   deleteWorkspace: (id: string) => apiRequest(`/workspaces/${id}`, "DELETE"),
 
   // Spaces
-  getSpaces: (workspaceId: string) => apiRequest<Space[]>(`/workspaces/${workspaceId}/spaces`),
+  getSpaces: (workspaceId: string) => apiRequest<Space[]>(`/spaces/workspace/${workspaceId}`),
   getSpace: (id: string) => apiRequest<Space>(`/spaces/${id}`),
-  createSpace: (data: Omit<Space, "id">) => apiRequest<Space>("/spaces", "POST", data),
+  createSpace: (data: Partial<Space>) => apiRequest<Space>("/spaces", "POST", data),
   updateSpace: (id: string, data: Partial<Space>) => apiRequest<Space>(`/spaces/${id}`, "PUT", data),
   deleteSpace: (id: string) => apiRequest(`/spaces/${id}`, "DELETE"),
 
   // Tasks
-  getTasks: (spaceId: string) => apiRequest<Task[]>(`/spaces/${spaceId}/tasks`),
+  getTasks: (spaceId: string) => apiRequest<Task[]>(`/tasks/list/${spaceId}`),
   getTask: (id: string) => apiRequest<Task>(`/tasks/${id}`),
   createTask: (data: Omit<Task, "id">) => apiRequest<Task>("/tasks", "POST", data),
   updateTask: (id: string, data: Partial<Task>) => apiRequest<Task>(`/tasks/${id}`, "PUT", data),
   deleteTask: (id: string) => apiRequest(`/tasks/${id}`, "DELETE"),
+
+  // Task Lists
+  getTaskLists: (spaceId: string) => apiRequest<TaskList[]>(`/task-lists/space/${spaceId}`),
+  getTaskList: (id: string) => apiRequest<TaskList>(`/task-lists/${id}`),
+  createTaskList: (data: Omit<TaskList, "id">) => apiRequest<TaskList>("/task-lists", "POST", data),
+  updateTaskList: (id: string, data: Partial<TaskList>) => apiRequest<TaskList>(`/task-lists/${id}`, "PUT", data),
+  deleteTaskList: (id: string) => apiRequest(`/task-lists/${id}`, "DELETE"),
 
   // Users
   getUsers: () => apiRequest<User[]>("/users"),

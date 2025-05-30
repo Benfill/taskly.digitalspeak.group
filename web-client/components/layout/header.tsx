@@ -17,10 +17,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
+import { useRouter } from "next/navigation"
+import Loader from "../loader"
 
 export function Header() {
-  const { user, logout } = useAuth()
+  const { isLoading, user, logout} = useAuth()
   const [searchQuery, setSearchQuery] = useState("")
+  const router = useRouter();
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
@@ -36,57 +39,127 @@ export function Header() {
       .toUpperCase()
   }
 
+  const handleLogout = async ()=> {
+    try{
+      await logout()
+    }catch (e){
+      console.error(e);
+    }finally{
+        router.push("/");
+    }
+  }
+
+  if(isLoading) {
+    return <Loader/>
+  }
+
   return (
-    <header className="h-16 border-b bg-white flex items-center px-4">
-      <div className="flex-1 flex items-center gap-4">
-        <form onSubmit={handleSearch} className="relative w-64">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500" />
-          <Input
-            type="search"
-            placeholder="Search..."
-            className="pl-8"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-        </form>
-      </div>
+    <header className="h-12 bg-white border-b border-gray-200 flex items-center justify-between px-4">
+        <Link href="/dashboard" className="flex items-center gap-2 font-bold text-xl">
+          <span className="text-primary">Taskly</span>
+        </Link>
 
-      <div className="flex items-center gap-2">
-        <Button variant="outline" size="icon">
-          <Plus className="h-4 w-4" />
+  {/* Center - Search */}
+  <div className="flex-1 max-w-md ">
+    <form onSubmit={handleSearch} className="relative">
+      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+      <Input
+        type="search"
+        placeholder="Search..."
+        className="w-full pl-10 pr-4 py-2 bg-white border-gray-200 text-gray-100 placeholder-gray-400 rounded-md text-sm focus:bg-gray-700 focus:border-gray-500 transition-colors"
+        value={searchQuery}
+        onChange={(e) => setSearchQuery(e.target.value)}
+      />
+    </form>
+  </div>
+
+  {/* Right side - Actions and User */}
+  <div className="flex justify-left items-center gap-1 ml-6">
+    {/* AI Button */}
+    <Button 
+      variant="ghost" 
+      size="sm"
+      className="text-gray-300 hover:text-white hover:bg-gray-700 px-3 py-1.5 text-sm rounded-md"
+    >
+      <span className="mr-1">🤖</span>
+      AI
+    </Button>
+
+    {/* New Button */}
+    <Button 
+      variant="ghost" 
+      size="sm"
+      className="text-gray-300 hover:text-white hover:bg-gray-700 px-3 py-1.5 text-sm rounded-md"
+    >
+      <Plus className="h-4 w-4 mr-1" />
+      New
+    </Button>
+
+    {/* Icon Buttons */}
+    <Button 
+      variant="ghost" 
+      size="sm"
+      className="text-gray-300 hover:text-white hover:bg-gray-700 p-1.5 rounded-md"
+    >
+      <HelpCircle className="h-4 w-4" />
+    </Button>
+
+    <Button 
+      variant="ghost" 
+      size="sm"
+      className="text-gray-300 hover:text-white hover:bg-gray-700 p-1.5 rounded-md"
+    >
+      <Bell className="h-4 w-4" />
+    </Button>
+
+    {/* Grid/Apps Button */}
+    <Button 
+      variant="ghost" 
+      size="sm"
+      className="text-gray-300 hover:text-white hover:bg-gray-700 p-1.5 rounded-md"
+    >
+      <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M3 3h4v4H3V3zm6 0h4v4H9V3zm6 0h4v4h-4V3zM3 9h4v4H3V9zm6 0h4v4H9V9zm6 0h4v4h-4V9zM3 15h4v4H3v-4zm6 0h4v4H9v-4zm6 0h4v4h-4v-4z"/>
+      </svg>
+    </Button>
+
+    {/* User Avatar */}
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" className="relative h-7 w-7 rounded-full ml-2 hover:bg-gray-700">
+          <Avatar className="h-7 w-7">
+            <AvatarImage 
+              src={user?.profilePicture || "/placeholder.svg"} 
+              alt={user?.fullName || ""} 
+            />
+            <AvatarFallback className="bg-purple-600 text-white text-xs">
+              {user?.fullName ? getInitials(user.fullName) : "U"}
+            </AvatarFallback>
+          </Avatar>
         </Button>
-
-        <Button variant="ghost" size="icon">
-          <HelpCircle className="h-5 w-5" />
-        </Button>
-
-        <Button variant="ghost" size="icon">
-          <Bell className="h-5 w-5" />
-        </Button>
-
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="relative h-8 w-8 rounded-full">
-              <Avatar className="h-8 w-8">
-                <AvatarImage src={user?.profilePicture || "/placeholder.svg"} alt={user?.fullName || ""} />
-                <AvatarFallback>{user?.fullName ? getInitials(user.fullName) : "U"}</AvatarFallback>
-              </Avatar>
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuLabel>My Account</DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem asChild>
-              <Link href="/profile">Profile</Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem asChild>
-              <Link href="/settings">Settings</Link>
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => logout()}>Log out</DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-    </header>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent 
+        align="end" 
+        className="bg-gray-800 border-gray-600 text-gray-100"
+      >
+        <DropdownMenuLabel className="text-gray-200">My Account</DropdownMenuLabel>
+        <DropdownMenuSeparator className="bg-gray-600" />
+        <DropdownMenuItem asChild className="text-gray-300 hover:bg-gray-700 hover:text-white">
+          <Link href="/profile">Profile</Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild className="text-gray-300 hover:bg-gray-700 hover:text-white">
+          <Link href="/settings">Settings</Link>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator className="bg-gray-600" />
+        <DropdownMenuItem 
+          onClick={handleLogout}
+          className="text-gray-300 hover:bg-gray-700 hover:text-white"
+        >
+          Log out
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  </div>
+</header>
   )
 }

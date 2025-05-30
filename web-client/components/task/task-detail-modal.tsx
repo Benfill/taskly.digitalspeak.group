@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { JSXElementConstructor, Key, ReactElement, ReactNode, ReactPortal, useState } from "react"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -12,7 +12,7 @@ import { Calendar } from "@/components/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { format } from "date-fns"
 import { CalendarIcon, Clock, Tag, MessageSquare, Paperclip } from "lucide-react"
-import type { Task } from "@/lib/api"
+import { Task } from "@/types/Task"
 
 interface TaskDetailModalProps {
   task: Task | null
@@ -204,8 +204,8 @@ export function TaskDetailModal({ task, isOpen, onClose, onSave }: TaskDetailMod
             <div>
               <label className="text-sm font-medium mb-2 block">Tags</label>
               <div className="flex flex-wrap gap-2 mb-2">
-                {editedTask.tags?.map((tag) => (
-                  <Badge key={tag} variant="outline">
+                {editedTask.tags?.map((tag: boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | Promise<string | number | bigint | boolean | ReactPortal | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | null | undefined> | Key | null | undefined) => (
+                  <Badge variant="outline">
                     {tag}
                   </Badge>
                 ))}

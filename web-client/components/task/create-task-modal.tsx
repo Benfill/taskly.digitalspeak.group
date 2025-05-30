@@ -10,24 +10,28 @@ import { Calendar } from "@/components/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { format } from "date-fns"
 import { CalendarIcon } from "lucide-react"
-import type { Task } from "@/lib/api"
+import { Task } from "@/types/Task"
+import Loader from "../loader"
+import { api } from "@/lib/api"
 
 interface CreateTaskModalProps {
   isOpen: boolean
   onClose: () => void
-  onSave: (task: Omit<Task, "id">) => void
   spaceId: string
+  listId: string
 }
 
-export function CreateTaskModal({ isOpen, onClose, onSave, spaceId }: CreateTaskModalProps) {
+export function CreateTaskModal({ isOpen, onClose, spaceId, listId }: CreateTaskModalProps) {
   const [task, setTask] = useState<Omit<Task, "id">>({
     name: "",
     description: "",
     status: "TO_DO",
     priority: "NORMAL",
     spaceId: spaceId,
+    listId
   })
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined)
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined) // Changed type to Date | undefined
+  const [isLoading, setIsLoading] = useState(false)
 
   // Mock users for assignee selection
   const users = [
@@ -43,8 +47,8 @@ export function CreateTaskModal({ isOpen, onClose, onSave, spaceId }: CreateTask
     })
   }
 
-  const handleSave = () => {
-    onSave(task)
+  const handleSave = async () => { // Made handleSave async to await saveTask
+    await saveTask(task) // Await the saveTask call
     onClose()
     // Reset form
     setTask({
@@ -53,10 +57,31 @@ export function CreateTaskModal({ isOpen, onClose, onSave, spaceId }: CreateTask
       status: "TO_DO",
       priority: "NORMAL",
       spaceId: spaceId,
+      listId
     })
-    setSelectedDate(undefined)
+    setSelectedDate(undefined) // Reset to undefined
   }
 
+  const saveTask = async (taskToSave: Omit<Task, "id">) => { // Renamed parameter to avoid conflict
+    setIsLoading(true)
+
+    try {
+      const resp = await api.createTask(taskToSave) // Use taskToSave
+      console.log("Task created successfully:", resp)
+
+    } catch (error) {
+      console.error("Failed to create task:", error) // Log the error
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  // Loading state: Correctly return Loader if loading
+  if (isLoading) {
+    return <Loader/>
+  }
+
+  // Main component render
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent>
@@ -147,6 +172,7 @@ export function CreateTaskModal({ isOpen, onClose, onSave, spaceId }: CreateTask
                     selected={selectedDate}
                     onSelect={(date) => {
                       setSelectedDate(date)
+                      // Ensure date is not null before formatting
                       handleChange("dueDate", date ? format(date, "yyyy-MM-dd") : undefined)
                     }}
                     initialFocus
