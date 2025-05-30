@@ -91,7 +91,7 @@ export const api = {
   // Spaces
   getSpaces: (workspaceId: string) => apiRequest<Space[]>(`/spaces/workspace/${workspaceId}`),
   getSpace: (id: string) => apiRequest<Space>(`/spaces/${id}`),
-  createSpace: (data: Omit<Space, "id">) => apiRequest<Space>("/spaces", "POST", data),
+  createSpace: (data: Partial<Space>) => apiRequest<Space>("/spaces", "POST", data),
   updateSpace: (id: string, data: Partial<Space>) => apiRequest<Space>(`/spaces/${id}`, "PUT", data),
   deleteSpace: (id: string) => apiRequest(`/spaces/${id}`, "DELETE"),
 

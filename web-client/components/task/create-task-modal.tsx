@@ -30,8 +30,8 @@ export function CreateTaskModal({ isOpen, onClose, spaceId, listId }: CreateTask
     spaceId: spaceId,
     listId
   })
-  const [selectedDate, setSelectedDate] = useState<string | number | Date>("")
-    const [isLoading, setIsLoading] = useState(false)
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined) // Changed type to Date | undefined
+  const [isLoading, setIsLoading] = useState(false)
 
   // Mock users for assignee selection
   const users = [
@@ -47,8 +47,8 @@ export function CreateTaskModal({ isOpen, onClose, spaceId, listId }: CreateTask
     })
   }
 
-  const handleSave = () => {
-    saveTask(task)
+  const handleSave = async () => { // Made handleSave async to await saveTask
+    await saveTask(task) // Await the saveTask call
     onClose()
     // Reset form
     setTask({
@@ -59,28 +59,29 @@ export function CreateTaskModal({ isOpen, onClose, spaceId, listId }: CreateTask
       spaceId: spaceId,
       listId
     })
-    setSelectedDate("")
+    setSelectedDate(undefined) // Reset to undefined
   }
 
-    const saveTask = async (task: Omit<Task, "id">) => {
-      setIsLoading(true)
+  const saveTask = async (taskToSave: Omit<Task, "id">) => { // Renamed parameter to avoid conflict
+    setIsLoading(true)
 
     try {
-      const resp = await api.createTask(task)
-      console.log(resp);
-      
+      const resp = await api.createTask(taskToSave) // Use taskToSave
+      console.log("Task created successfully:", resp)
+
     } catch (error) {
-      
+      console.error("Failed to create task:", error) // Log the error
     } finally {
       setIsLoading(false)
     }
   }
-  // Loading state
+
+  // Loading state: Correctly return Loader if loading
   if (isLoading) {
     return <Loader/>
-  
+  }
 
-
+  // Main component render
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent>
@@ -171,6 +172,7 @@ export function CreateTaskModal({ isOpen, onClose, spaceId, listId }: CreateTask
                     selected={selectedDate}
                     onSelect={(date) => {
                       setSelectedDate(date)
+                      // Ensure date is not null before formatting
                       handleChange("dueDate", date ? format(date, "yyyy-MM-dd") : undefined)
                     }}
                     initialFocus
@@ -192,5 +194,4 @@ export function CreateTaskModal({ isOpen, onClose, spaceId, listId }: CreateTask
       </DialogContent>
     </Dialog>
   )
-}
 }

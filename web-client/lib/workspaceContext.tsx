@@ -8,6 +8,7 @@ import { Workspace } from "@/types/Workspace";
 interface WorkspaceContextType {
   // Current workspace state
   currentWorkspace: Workspace | null;
+  currentWorkspaceId?: string;
   workspaces: Workspace[];
   isLoading: boolean;
   isWorkspaceModalOpen: boolean;
@@ -38,7 +39,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [currentWorkspace, setCurrentWorkspace] = useState<Workspace | null>(null);
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [ isWorkspaceModalOpen,  setIsWorkspaceModalOpen] = useState(false);
+  const [isWorkspaceModalOpen,  setIsWorkspaceModalOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Initialize workspaces on mount
@@ -245,6 +246,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   const workspaceContextValue: WorkspaceContextType = {
     currentWorkspace,
+    currentWorkspaceId : currentWorkspace?.id,
     workspaces,
     isLoading,
     error,
