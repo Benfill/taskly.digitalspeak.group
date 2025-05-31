@@ -98,14 +98,14 @@ export const api = {
   // Tasks
   getTasks: (spaceId: string) => apiRequest<Task[]>(`/tasks/list/${spaceId}`),
   getTask: (id: string) => apiRequest<Task>(`/tasks/${id}`),
-  createTask: (data: Omit<Task, "id">) => apiRequest<Task>("/tasks", "POST", data),
+  createTask: (data: Partial<Task>) => apiRequest<Task>("/tasks", "POST", data),
   updateTask: (id: string, data: Partial<Task>) => apiRequest<Task>(`/tasks/${id}`, "PUT", data),
   deleteTask: (id: string) => apiRequest(`/tasks/${id}`, "DELETE"),
 
   // Task Lists
   getTaskLists: (spaceId: string) => apiRequest<TaskList[]>(`/task-lists/space/${spaceId}`),
   getTaskList: (id: string) => apiRequest<TaskList>(`/task-lists/${id}`),
-  createTaskList: (data: Omit<TaskList, "id">) => apiRequest<TaskList>("/task-lists", "POST", data),
+  createTaskList: (data: Partial<TaskList>) => apiRequest<TaskList>("/task-lists", "POST", data),
   updateTaskList: (id: string, data: Partial<TaskList>) => apiRequest<TaskList>(`/task-lists/${id}`, "PUT", data),
   deleteTaskList: (id: string) => apiRequest(`/task-lists/${id}`, "DELETE"),
 
