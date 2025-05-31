@@ -173,7 +173,7 @@ export function SpaceProvider({
     try {
       setError(null);
       // Ensure the workspace relationship is included if the API expects it
-      const newSpace = await api.createSpace({ ...data, workspace: currentWorkspace});
+      const newSpace = await api.createSpace({ ...data, workspaceId: currentWorkspace.id});
 
       // Add to spaces list
       setSpaces((prev) => [...prev, newSpace]);

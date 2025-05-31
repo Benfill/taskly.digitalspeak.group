@@ -10,5 +10,5 @@ export interface Folder {
   subfolderIds: string[]
   settings: {
     collapsed?: boolean
-  } | null
+  } 
 }

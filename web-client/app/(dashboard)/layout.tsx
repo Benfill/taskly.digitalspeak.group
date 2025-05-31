@@ -5,7 +5,7 @@ import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
 import { useWorkspace, WorkspaceProvider } from "@/lib/workspaceContext";
 import WorkspaceModal from "@/components/workspace/workspace-creation-modal";
-import { SpaceProvider } from "@/lib/SpaceContext";
+import { SpaceProvider, useSpace } from "@/lib/SpaceContext";
 
 export default function DashboardLayout({
   children,
@@ -31,6 +31,11 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
           <Sidebar />
           <div className="flex-1 flex flex-col overflow-hidden">
             {isWorkspaceModalOpen && <WorkspaceModal />}
+            {/* {()=> {
+              const { isSpaceModalOpen } = useSpace();
+
+              return isSpaceModalOpen ?? <SpaceMo
+            }} */}
             <main className="flex-1 overflow-auto p-4">{children}</main>
           </div>
         </div>
