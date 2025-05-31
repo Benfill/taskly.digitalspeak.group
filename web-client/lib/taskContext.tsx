@@ -31,6 +31,7 @@ interface TaskContextType {
 
   // TaskList CRUD operations
   createTaskList: (data: Partial<TaskList>, spaceId: string) => Promise<TaskList>;
+  getTaskList: (spaceID: string) => Promise<TaskList>;
   updateTaskList: (id: string, data: Partial<TaskList>) => Promise<TaskList>;
   deleteTaskList: (id: string) => Promise<void>;
 
@@ -42,6 +43,7 @@ interface TaskContextType {
 
   // Task CRUD operations
   createTask: (data: Partial<Task>, taskListId: string) => Promise<Task>;
+  getTask: (spaceID: string) => Promise<Task>;
   updateTask: (id: string, data: Partial<Task>) => Promise<Task>;
   deleteTask: (id: string) => Promise<void>;
 
@@ -214,6 +216,24 @@ export function TaskProvider({
     }
   };
 
+  const getTaskList = async (spaceId: string): Promise<TaskList> => {
+    try {
+      setTaskError(null);
+      const newTaskList = await api.getTaskList(spaceId); // Ensure spaceId is passed
+
+     setTaskLists((prev) => [...prev, newTaskList]);
+      setCurrentTaskList(newTaskList);
+      localStorage.setItem(`currentTaskListId_space_${spaceId}`, newTaskList.id);
+
+      return newTaskList;
+    } catch (error) {
+      console.error("Failed to create task list:", error);
+      setTaskListError("Failed to create task list");
+      throw error;
+    }
+  };
+
+
   const updateTaskList = async (id: string, data: Partial<TaskList>): Promise<TaskList> => {
     try {
       setTaskListError(null);
@@ -342,6 +362,22 @@ export function TaskProvider({
     }
   };
 
+  const getTask = async (taskListId: string): Promise<Task> => {
+    try {
+      setTaskError(null);
+      const task = await api.getTask(taskListId); // Ensure spaceId is passed
+
+     setTasks((prev) => [...prev, task]);
+      setCurrentTask(task);
+
+      return task;
+    } catch (error) {
+      console.error("Failed to create task:", error);
+      setTaskError("Failed to create task");
+      throw error;
+    }
+  };
+
   const updateTask = async (id: string, data: Partial<Task>): Promise<Task> => {
     try {
       setTaskError(null);
@@ -415,6 +451,7 @@ export function TaskProvider({
 
     // TaskList CRUD operations
     createTaskList,
+    getTaskList,
     updateTaskList,
     deleteTaskList,
 
@@ -426,6 +463,7 @@ export function TaskProvider({
 
     // Task CRUD operations
     createTask,
+    getTask,
     updateTask,
     deleteTask,
 
@@ -457,6 +495,7 @@ export const useTaskListData = () => {
 export const useTaskListActions = () => {
   const {
     changeTaskList,
+    getTaskList,
     createTaskList,
     updateTaskList,
     deleteTaskList,
@@ -467,6 +506,7 @@ export const useTaskListActions = () => {
 
   return {
     changeTaskList,
+    getTaskList,
     createTaskList,
     updateTaskList,
     deleteTaskList,
@@ -482,8 +522,8 @@ export const useTaskData = () => {
 };
 
 export const useTaskActions = () => {
-  const { createTask, updateTask, deleteTask, refreshTasks, refreshCurrentTask, toggleTaskModal } =
+  const { createTask, getTask, updateTask, deleteTask, refreshTasks, refreshCurrentTask, toggleTaskModal } =
     useTaskManagement();
 
-  return { createTask, updateTask, deleteTask, refreshTasks, refreshCurrentTask, toggleTaskModal };
+  return { createTask, getTask, updateTask, deleteTask, refreshTasks, refreshCurrentTask, toggleTaskModal };
 };

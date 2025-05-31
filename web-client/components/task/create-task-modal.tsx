@@ -9,31 +9,51 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Calendar } from "@/components/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { format } from "date-fns"
-import { CalendarIcon } from "lucide-react"
-import { Task } from "@/types/Task"
+import { CalendarIcon, Plus } from "lucide-react"
+import { Task, TaskPriority } from "@/types/Task"
+import { Status } from "@/types/Status"
 import Loader from "../loader"
 import { api } from "@/lib/api"
+import { TaskTypeResp } from "@/types/TaskType"
+import { useSpace } from "@/lib/SpaceContext"
+import { useTaskListActions, useTaskManagement } from "@/lib/taskContext"
 
 interface CreateTaskModalProps {
   isOpen: boolean
   onClose: () => void
   spaceId: string
   listId: string
+  statuses: Status[]
+  taskTypes: TaskTypeResp[],
 }
 
-export function CreateTaskModal({ isOpen, onClose, spaceId, listId }: CreateTaskModalProps) {
+export function CreateTaskModal({ 
+  isOpen, 
+  onClose, 
+  spaceId, 
+  listId,
+  statuses,
+  taskTypes,
+}: CreateTaskModalProps) {
   const [task, setTask] = useState<Omit<Task, "id">>({
     name: "",
     description: "",
-    status: "TO_DO",
+    status: statuses.find(s => s.isDefault)?.id || "",
     priority: "NORMAL",
     spaceId: spaceId,
-    listId
+    listId: listId,
+    timeEstimate: undefined,
+    timeSpent: undefined,
+    tags: [],
+    parentTaskId: undefined
   })
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined) // Changed type to Date | undefined
-  const [isLoading, setIsLoading] = useState(false)
 
-  // Mock users for assignee selection
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined)
+  const [isLoading, setIsLoading] = useState(false)
+  const [newTag, setNewTag] = useState("")
+  const [showTagInput, setShowTagInput] = useState(false)
+  const { currentTaskList,  } = useTaskManagement();
+
   const users = [
     { id: "user1", name: "John Doe" },
     { id: "user2", name: "Jane Smith" },
@@ -47,44 +67,50 @@ export function CreateTaskModal({ isOpen, onClose, spaceId, listId }: CreateTask
     })
   }
 
-  const handleSave = async () => { // Made handleSave async to await saveTask
-    await saveTask(task) // Await the saveTask call
-    onClose()
-    // Reset form
-    setTask({
-      name: "",
-      description: "",
-      status: "TO_DO",
-      priority: "NORMAL",
-      spaceId: spaceId,
-      listId
-    })
-    setSelectedDate(undefined) // Reset to undefined
+  const handleAddTag = () => {
+    if (newTag.trim() && !task.tags?.includes(newTag.trim())) {
+      handleChange("tags", [...(task.tags || []), newTag.trim()])
+      setNewTag("")
+      setShowTagInput(false)
+    }
   }
 
-  const saveTask = async (taskToSave: Omit<Task, "id">) => { // Renamed parameter to avoid conflict
+  const handleRemoveTag = (tagToRemove: string) => {
+    handleChange("tags", task.tags?.filter(tag => tag !== tagToRemove) || [])
+  }
+
+  const handleSave = async () => {
     setIsLoading(true)
-
     try {
-      const resp = await api.createTask(taskToSave) // Use taskToSave
-      console.log("Task created successfully:", resp)
-
+      await api.createTask({
+        ...task,
+        dueDate: selectedDate ? format(selectedDate, "yyyy-MM-dd") : undefined
+      })
+      onClose()
+      // Reset form
+      setTask({
+        name: "",
+        description: "",
+        status: statuses.find(s => s.isDefault)?.id || "",
+        priority: "NORMAL",
+        spaceId: spaceId,
+        listId: listId
+      })
+      setSelectedDate(undefined)
     } catch (error) {
-      console.error("Failed to create task:", error) // Log the error
+      console.error("Failed to create task:", error)
     } finally {
       setIsLoading(false)
     }
   }
 
-  // Loading state: Correctly return Loader if loading
   if (isLoading) {
     return <Loader/>
   }
 
-  // Main component render
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent>
+      <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>Create New Task</DialogTitle>
         </DialogHeader>
@@ -105,28 +131,73 @@ export function CreateTaskModal({ isOpen, onClose, spaceId, listId }: CreateTask
               value={task.description || ""}
               onChange={(e) => handleChange("description", e.target.value)}
               placeholder="Add a description..."
+              rows={3}
             />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="text-sm font-medium mb-2 block">Status</label>
-              <Select value={task.status} onValueChange={(value) => handleChange("status", value)}>
+              <Select 
+                value={task.status} 
+                onValueChange={(value) => handleChange("status", value)}
+              >
                 <SelectTrigger>
                   <SelectValue placeholder="Select status" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="TO_DO">To Do</SelectItem>
-                  <SelectItem value="IN_PROGRESS">In Progress</SelectItem>
-                  <SelectItem value="COMPLETE">Complete</SelectItem>
-                  <SelectItem value="CANCELED">Canceled</SelectItem>
+                  {statuses.map((status) => (
+                    <SelectItem key={status.id} value={status.id}>
+                      <div className="flex items-center">
+                        {status.color && (
+                          <span 
+                            className="w-3 h-3 rounded-full mr-2" 
+                            style={{ backgroundColor: status.color }}
+                          />
+                        )}
+                        {status.name}
+                      </div>
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
 
             <div>
+              <label className="text-sm font-medium mb-2 block">Task Type</label>
+              <Select 
+                value={currentTaskList} 
+                onValueChange={(value) => handleChange("type", value)}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select type" />
+                </SelectTrigger>
+                <SelectContent>
+                  {taskTypes.map((type) => (
+                    <SelectItem key={type.id} value={type.id}>
+                      <div className="flex items-center">
+                        {type.color && (
+                          <span 
+                            className="w-3 h-3 rounded-full mr-2" 
+                            style={{ backgroundColor: type.color }}
+                          />
+                        )}
+                        {type.name}
+                      </div>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div>
               <label className="text-sm font-medium mb-2 block">Priority</label>
-              <Select value={task.priority} onValueChange={(value) => handleChange("priority", value)}>
+              <Select 
+                value={task.priority} 
+                onValueChange={(value: TaskPriority) => handleChange("priority", value)}
+              >
                 <SelectTrigger>
                   <SelectValue placeholder="Select priority" />
                 </SelectTrigger>
@@ -138,12 +209,13 @@ export function CreateTaskModal({ isOpen, onClose, spaceId, listId }: CreateTask
                 </SelectContent>
               </Select>
             </div>
-          </div>
 
-          <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="text-sm font-medium mb-2 block">Assignee</label>
-              <Select value={task.assigneeId || ""} onValueChange={(value) => handleChange("assigneeId", value)}>
+              <Select 
+                value={task.assigneeId || ""} 
+                onValueChange={(value) => handleChange("assigneeId", value)}
+              >
                 <SelectTrigger>
                   <SelectValue placeholder="Assign to..." />
                 </SelectTrigger>
@@ -156,7 +228,9 @@ export function CreateTaskModal({ isOpen, onClose, spaceId, listId }: CreateTask
                 </SelectContent>
               </Select>
             </div>
+          </div>
 
+          <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="text-sm font-medium mb-2 block">Due Date</label>
               <Popover>
@@ -170,16 +244,63 @@ export function CreateTaskModal({ isOpen, onClose, spaceId, listId }: CreateTask
                   <Calendar
                     mode="single"
                     selected={selectedDate}
-                    onSelect={(date) => {
-                      setSelectedDate(date)
-                      // Ensure date is not null before formatting
-                      handleChange("dueDate", date ? format(date, "yyyy-MM-dd") : undefined)
-                    }}
+                    onSelect={setSelectedDate}
                     initialFocus
                   />
                 </PopoverContent>
               </Popover>
             </div>
+
+            <div>
+              <label className="text-sm font-medium mb-2 block">Time Estimate (hours)</label>
+              <Input
+                type="number"
+                value={task.timeEstimate || ""}
+                onChange={(e) => handleChange("timeEstimate", e.target.value ? parseFloat(e.target.value) : undefined)}
+                placeholder="Estimated time"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="text-sm font-medium mb-2 block">Tags</label>
+            <div className="flex flex-wrap gap-2 mb-2">
+              {task.tags?.map((tag) => (
+                <div key={tag} className="flex items-center bg-gray-100 px-2 py-1 rounded text-sm">
+                  {tag}
+                  <button 
+                    onClick={() => handleRemoveTag(tag)}
+                    className="ml-1 text-gray-500 hover:text-gray-700"
+                  >
+                    ×
+                  </button>
+                </div>
+              ))}
+            </div>
+            {showTagInput ? (
+              <div className="flex gap-2">
+                <Input
+                  value={newTag}
+                  onChange={(e) => setNewTag(e.target.value)}
+                  placeholder="Add tag"
+                  className="flex-1"
+                  onKeyDown={(e) => e.key === 'Enter' && handleAddTag()}
+                />
+                <Button size="sm" onClick={handleAddTag}>
+                  Add
+                </Button>
+              </div>
+            ) : (
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={() => setShowTagInput(true)}
+                className="flex items-center gap-1"
+              >
+                <Plus className="h-3 w-3" />
+                Add Tag
+              </Button>
+            )}
           </div>
         </div>
 
@@ -187,7 +308,7 @@ export function CreateTaskModal({ isOpen, onClose, spaceId, listId }: CreateTask
           <Button variant="outline" onClick={onClose}>
             Cancel
           </Button>
-          <Button onClick={handleSave} disabled={!task.name}>
+          <Button onClick={handleSave} disabled={!task.name || !task.status}>
             Create Task
           </Button>
         </DialogFooter>
