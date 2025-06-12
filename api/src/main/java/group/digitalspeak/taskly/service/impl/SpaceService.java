@@ -81,7 +81,7 @@ public class SpaceService implements ISpaceService {
 
 	@Override
 	public List<SpaceResp> getAllSpaces(UUID workspaceId) {
-		return mapper.entitiesToDto(repository.findAll());
+		return mapper.entitiesToDto(repository.findByWorkspaceId(workspaceId));
 	}
 
 	@Override

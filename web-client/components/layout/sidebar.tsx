@@ -41,7 +41,7 @@ export function Sidebar() {
     toggleSpaceModal,
     createSpace,
     changeSpace,
-    setCurrentSpace
+    setCurrentSpace,
   } = useSpace()
   const { currentWorkspace, toggleWorkspaceModal } = useWorkspace()
   const [expandedSpaces, setExpandedSpaces] = useState<Record<string, boolean>>({})
@@ -272,7 +272,17 @@ export function Sidebar() {
                   >
                     {expandedSpaces[space.id] ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
                     <div className="w-3 h-3 rounded-sm" style={{ backgroundColor: space.color }} />
-                    <span className="truncate font-medium">{space.name}</span>
+                                          <Link
+                        href={`/spaces/${space.id}`}
+                        className={cn(
+                          "flex-1 flex items-center gap-2 px-2 py-1 text-sm rounded-sm",
+                          pathname === `/spaces/${space.id}` ? "bg-purple-600/20 text-purple-300" : "text-gray-300",
+                        )}
+                      >
+                        {/* <div className="w-2 h-2 rounded-sm" style={{ backgroundColor: space.color }} />
+                        <span>Overview</span> */}
+                        <span className="truncate font-medium">{space.name}</span>
+                      </Link>
                   </button>
                   <Button
                     variant="ghost"
@@ -287,17 +297,8 @@ export function Sidebar() {
                 {expandedSpaces[space.id] && (
                   <div className="ml-3 mt-1 space-y-1">
                     {/* Space Overview Link */}
-                    <div className="group flex items-center justify-between hover:bg-gray-700 rounded-sm">
-                      <Link
-                        href={`/spaces/${space.id}`}
-                        className={cn(
-                          "flex-1 flex items-center gap-2 px-2 py-1 text-sm rounded-sm",
-                          pathname === `/spaces/${space.id}` ? "bg-purple-600/20 text-purple-300" : "text-gray-300",
-                        )}
-                      >
-                        <div className="w-2 h-2 rounded-sm" style={{ backgroundColor: space.color }} />
-                        <span>Overview</span>
-                      </Link>
+                    {/* <div className="group flex items-center justify-between hover:bg-gray-700 rounded-sm">
+
                       <Button
                         variant="ghost"
                         size="sm"
@@ -305,7 +306,7 @@ export function Sidebar() {
                       >
                         <MoreHorizontal className="h-3 w-3" />
                       </Button>
-                    </div>
+                    </div> */}
 
                     {/* Direct task lists (not in folders) */}
                     {getSpaceTaskLists(space.id).map((taskList: any) => (

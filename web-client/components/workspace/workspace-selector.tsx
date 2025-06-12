@@ -100,7 +100,7 @@ export const WorkspaceSelector: React.FC<WorkspaceSelectorProps> = ({
           )}
         </div>
         <div className="flex-1 min-w-0">
-          <div className="font-semibold text-gray-800 text-sm truncate leading-tight">
+          <div className="font-semibold hover:text-gray-800 text-gray-500 text-sm truncate leading-tight">
             {currentWorkspace.name}
           </div>
           <div className="text-xs text-gray-500 leading-tight">

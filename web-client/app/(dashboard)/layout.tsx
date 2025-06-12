@@ -21,7 +21,9 @@ export default function DashboardLayout({
 
 // Create a new component to encapsulate the content that needs the context
 function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
-  const { isWorkspaceModalOpen, currentWorkspaceId } = useWorkspace(); // Now this is inside the provider's scope
+const { isWorkspaceModalOpen, currentWorkspaceId } = useWorkspace(); 
+  console.log("DashboardLayoutContent - Current Workspace ID:", currentWorkspaceId); // Add this
+
 
   return (
     <SpaceProvider workspaceId={currentWorkspaceId} >

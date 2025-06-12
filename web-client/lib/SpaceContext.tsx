@@ -50,6 +50,7 @@ export function SpaceProvider({
 
   // Initialize spaces on mount or when workspaceId changes
   useEffect(() => {
+      console.log("SpaceProvider - useEffect triggered for workspaceId:", workspaceId); // Add this
     if (workspaceId) {
       initializeSpaces(workspaceId);
     } else {
@@ -67,6 +68,9 @@ export function SpaceProvider({
 
       // Get all spaces for the current workspace
       const workspaceSpaces = await api.getSpaces(currentWorkspaceId);
+      // --- ADD THIS CONSOLE LOG ---
+    console.log("API returned for workspace ID:", currentWorkspaceId, ":", workspaceSpaces);
+    // ---------------------------
       setSpaces(workspaceSpaces);
 
       // Set the first space as current if none is selected
