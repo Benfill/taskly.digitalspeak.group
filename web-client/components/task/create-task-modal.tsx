@@ -162,7 +162,7 @@ export function CreateTaskModal({
                 </SelectContent>
               </Select>
             </div>
-
+{/* 
             <div>
               <label className="text-sm font-medium mb-2 block">Task Type</label>
               <Select 
@@ -188,7 +188,7 @@ export function CreateTaskModal({
                   ))}
                 </SelectContent>
               </Select>
-            </div>
+            </div> */}
           </div>
 
           <div className="grid grid-cols-2 gap-4">

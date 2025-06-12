@@ -2,7 +2,7 @@ import axios from 'axios';
 import { Status } from "@/types/Status";
 import { Task } from "@/types/Task";
 import { Workspace } from "@/types/Workspace";
-import { Space } from "@/types/Space";
+import { Space, SpaceReq } from "@/types/Space";
 import { AuthResponse, LoginPayload, RegisterPayload } from '@/types/Auth';
 import { User } from '@/types/User';
 import { TaskList } from '@/types/TaskList';
@@ -91,7 +91,7 @@ export const api = {
   // Spaces
   getSpaces: (workspaceId: string) => apiRequest<Space[]>(`/spaces/workspace/${workspaceId}`),
   getSpace: (id: string) => apiRequest<Space>(`/spaces/${id}`),
-  createSpace: (data: Partial<Space>) => apiRequest<Space>("/spaces", "POST", data),
+  createSpace: (data: Partial<SpaceReq>) => apiRequest<Space>("/spaces", "POST", data),
   updateSpace: (id: string, data: Partial<Space>) => apiRequest<Space>(`/spaces/${id}`, "PUT", data),
   deleteSpace: (id: string) => apiRequest(`/spaces/${id}`, "DELETE"),
 

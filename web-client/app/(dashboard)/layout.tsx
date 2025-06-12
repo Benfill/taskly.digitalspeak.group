@@ -5,7 +5,7 @@ import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
 import { useWorkspace, WorkspaceProvider } from "@/lib/workspaceContext";
 import WorkspaceModal from "@/components/workspace/workspace-creation-modal";
-import { SpaceProvider } from "@/lib/SpaceContext";
+import { SpaceProvider, useSpace } from "@/lib/SpaceContext";
 
 export default function DashboardLayout({
   children,

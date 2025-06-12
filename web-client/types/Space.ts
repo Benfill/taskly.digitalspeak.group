@@ -9,3 +9,10 @@ export interface Space extends BaseType{
   isPrivate: boolean
   workspace: Workspace
 }
+
+export interface SpaceReq{
+  name: string
+  color: string
+  isPrivate: boolean
+  workspaceId: string
+}
