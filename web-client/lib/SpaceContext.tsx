@@ -180,7 +180,6 @@ export function SpaceProvider({
       const newSpace = await api.createSpace({ ...data, workspaceId});
 
 
-      refreshSpaces(workspaceId!)
       
       // Add to spaces list
       setSpaces((prev) => [...prev, newSpace]);
@@ -196,6 +195,7 @@ export function SpaceProvider({
       throw error;
     }finally {
       setIsSpaceModalOpen(false)
+      refreshSpaces(workspaceId!)
     }
   };
 
