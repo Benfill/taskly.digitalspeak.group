@@ -22,7 +22,7 @@ interface SpaceContextType {
   toggleSpaceModal: () => void;
 
   // Space CRUD operations
-  createSpace: (data: Partial<Space>, workspace: Workspace) => Promise<Space>;
+  createSpace: (data: Partial<Space>) => Promise<Space>;
   updateSpace: (id: string, data: Partial<Space>) => Promise<Space>;
   deleteSpace: (id: string) => Promise<void>;
 
@@ -173,24 +173,29 @@ export function SpaceProvider({
   };
 
   // Create new space
-  const createSpace = async (data: Partial<Space>, currentWorkspace: Workspace): Promise<Space> => {
+  const createSpace = async (data: Partial<Space>): Promise<Space> => {
     try {
       setError(null);
       // Ensure the workspace relationship is included if the API expects it
-      const newSpace = await api.createSpace({ ...data, workspaceId: currentWorkspace.id});
+      const newSpace = await api.createSpace({ ...data, workspaceId});
 
+
+      refreshSpaces(workspaceId!)
+      
       // Add to spaces list
       setSpaces((prev) => [...prev, newSpace]);
-
+      
       // Set as current space
       setCurrentSpace(newSpace);
-      localStorage.setItem(`currentSpaceId_ws_${currentWorkspace.id}`, newSpace.id);
-
+      localStorage.setItem(`currentSpaceId_ws_${workspaceId}`, newSpace.id);
+      
       return newSpace;
     } catch (error) {
       console.error("Failed to create space:", error);
       setError("Failed to create space");
       throw error;
+    }finally {
+      setIsSpaceModalOpen(false)
     }
   };
 

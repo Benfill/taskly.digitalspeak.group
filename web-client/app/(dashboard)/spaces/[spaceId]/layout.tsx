@@ -16,6 +16,8 @@ import { useWorkspace } from "@/lib/workspaceContext"
 import Loader from "@/components/loader"
 import Link from "next/link"
 import { CreateTaskModal } from "@/components/task/create-task-modal"
+import CreateSpaceForm from "@/components/space/create-space-modal"
+import { useSpace } from "@/lib/SpaceContext"
 
 // Mock users - you should replace this with actual user data from your API
 export const mockUsers = {
@@ -101,6 +103,7 @@ interface SpaceLayoutProps {
 export default function SpaceLayout({ children, params }: SpaceLayoutProps) {
   const { spaceId, taskListId } = params // Destructure params from props
   const { currentWorkspace, isLoading: workspaceLoading } = useWorkspace()
+    const { createSpace, isSpaceModalOpen} = useSpace()
   const [tasks, setTasks] = useState<Task[]>([])
   const [space, setSpace] = useState<Space | null>(null)
   const [currentTaskList, setCurrentTaskList] = useState<TaskList | null>(null)
@@ -295,7 +298,7 @@ export default function SpaceLayout({ children, params }: SpaceLayoutProps) {
           )
         })}
       </div>
-      
+          {isSpaceModalOpen && <CreateSpaceForm onSubmit={createSpace} />}
       {/* <CreateTaskModal isOpen={isCreationModalOpen} listId={taskListId!} onClose={toggleCreationModal} spaceId={spaceId}  /> */}
       {/* This is where the page content will be rendered */}
       {children}

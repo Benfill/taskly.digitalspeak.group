@@ -21,9 +21,7 @@ export default function DashboardLayout({
 
 // Create a new component to encapsulate the content that needs the context
 function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
-const { isWorkspaceModalOpen, currentWorkspaceId } = useWorkspace(); 
-  console.log("DashboardLayoutContent - Current Workspace ID:", currentWorkspaceId); // Add this
-
+  const { isWorkspaceModalOpen, currentWorkspaceId } = useWorkspace(); // Now this is inside the provider's scope
 
   return (
     <SpaceProvider workspaceId={currentWorkspaceId} >
@@ -33,11 +31,6 @@ const { isWorkspaceModalOpen, currentWorkspaceId } = useWorkspace();
           <Sidebar />
           <div className="flex-1 flex flex-col overflow-hidden">
             {isWorkspaceModalOpen && <WorkspaceModal />}
-            {/* {()=> {
-              const { isSpaceModalOpen } = useSpace();
-
-              return isSpaceModalOpen ?? <SpaceMo
-            }} */}
             <main className="flex-1 overflow-auto p-4">{children}</main>
           </div>
         </div>

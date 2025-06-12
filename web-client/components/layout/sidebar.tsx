@@ -174,7 +174,7 @@ export function Sidebar() {
       const newSpace = await createSpace({
         name: "New Space",
         color: "#6b7280",
-      }, currentWorkspace)
+      })
       setExpandedSpaces(prev => ({ ...prev, [newSpace.id]: true }))
     } catch (error) {
       console.error("Failed to create space:", error)
@@ -199,7 +199,7 @@ export function Sidebar() {
       {/* Sidebar Content */}
       <div className="flex-1 overflow-auto">
         {/* Favorites Section */}
-        <div className="p-2">
+        {/* <div className="p-2">
           <div className="flex items-center justify-between px-2 py-1">
             <h3 className="text-xs font-medium text-gray-400 uppercase tracking-wide">Favorites</h3>
             <Button variant="ghost" size="sm" className="h-5 w-5 p-0 text-gray-400 hover:text-white">
@@ -218,7 +218,7 @@ export function Sidebar() {
               <span>Add to favorites</span>
             </Link>
           </div>
-        </div>
+        </div> */}
 
         {/* Navigation Links */}
         <div className="p-2">
