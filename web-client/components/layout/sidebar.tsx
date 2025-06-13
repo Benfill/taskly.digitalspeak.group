@@ -44,7 +44,7 @@ export function Sidebar() {
     setCurrentSpace,
   } = useSpace()
   const { currentWorkspace, toggleWorkspaceModal } = useWorkspace()
-  const [expandedSpaces, setExpandedSpaces] = useState<Record<string, boolean>>({})
+  const [expandedSpaces, setExpandedSpaces] = useState<Record<string, boolean>>({})  
   const [expandedFolders, setExpandedFolders] = useState<Record<string, boolean>>({})
 
   // Initialize expanded spaces
@@ -54,7 +54,7 @@ export function Sidebar() {
         const newState = {...prev}
         spaces.forEach(space => {
           if (newState[space.id] === undefined) {
-            newState[space.id] = true // Default to expanded
+            newState[space.id] = false
           }
         })
         return newState
@@ -166,19 +166,6 @@ export function Sidebar() {
         )}
       </div>
     )
-  }
-
-  const handleCreateSpace = async () => {
-    if (!currentWorkspace) return
-    try {
-      const newSpace = await createSpace({
-        name: "New Space",
-        color: "#6b7280",
-      })
-      setExpandedSpaces(prev => ({ ...prev, [newSpace.id]: true }))
-    } catch (error) {
-      console.error("Failed to create space:", error)
-    }
   }
 
   if (isLoading) {
