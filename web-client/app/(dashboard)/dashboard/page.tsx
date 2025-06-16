@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useAuth } from "@/lib/auth"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -8,10 +8,19 @@ import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { CheckCircle2, Clock, AlertCircle, Calendar, BarChart2, Plus } from "lucide-react"
 import { CreateTaskModal } from "@/components/task/create-task-modal"
+import { useTaskActions } from "@/lib/taskContext"
+import { Status } from "@/types/Status"
+import { TaskTypeResp } from "@/types/TaskType"
+import { api } from "@/lib/api"
 
 export default function DashboardPage() {
   const { user } = useAuth()
   const [activeTab, setActiveTab] = useState("overview")
+  const {toggleTaskModal} = useTaskActions();
+    const [statuses, setStatuses] = useState<Status[]>([])
+    const [taskTypes, setTaskTypes] = useState<TaskTypeResp[]>([])
+      const { isTaskModalOpen } = useTaskActions();
+        // const { spaceId, taskListId } = params // Destructure params from props
 
   // Mock data
   const stats = {
@@ -20,6 +29,23 @@ export default function DashboardPage() {
     tasksOverdue: 2,
     upcomingDeadlines: 3,
   }
+
+    useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [statusesResponse, taskTypesResponse] = await Promise.all([
+          api.getStatuses(),
+          api.getTaskTypes() // assuming you have this method
+        ])
+        setStatuses(statusesResponse)
+        setTaskTypes(taskTypesResponse)
+      } catch (error) {
+        console.error('Failed to fetch statuses or task types:', error)
+      }
+    }
+  
+    fetchData()
+  }, [])
 
   const recentActivity = [
     { id: "1", action: "completed task", task: "Update landing page copy", time: "2 hours ago" },
@@ -31,11 +57,13 @@ export default function DashboardPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Welcome back, {user?.fullName || "User"}</h1>
-        <Button>
+        <Button onClick={toggleTaskModal}>
           <Plus className="mr-2 h-4 w-4" />
           New Task
         </Button>
       </div>
+
+       {/* <CreateTaskModal isOpen={isTaskModalOpen} listId={taskListId!} spaceId={spaceId}  statuses={statuses} taskTypes={taskTypes}/> */}
       <Tabs defaultValue="overview" value={activeTab} onValueChange={setActiveTab}>
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>

@@ -52,13 +52,13 @@ export function Header() {
   }
 
   return (
-    <header className="h-12 bg-gray-900 border-b border-gray-700 flex items-center justify-between px-4">
+    <header className="h-12 px-20 bg-gray-900 border-b border-gray-700 flex items-center justify-between">
       {/* Left side - Logo */}
-      <div className="flex items-center">
-        <Link href="/dashboard" className="flex items-center gap-2 font-bold text-lg">
-          <div className="w-6 h-6 bg-purple-600 rounded flex items-center justify-center">
-            <span className="text-white text-xs font-bold">T</span>
-          </div>
+      <div className="h-full flex items-center justify-center ">
+        <Link href="/dashboard" className="gap-2 font-bold text-lg">
+        <div className="w-6 h-6 flex">
+          <img src="/logo.png" alt="" />
+        </div>
         </Link>
       </div>
 

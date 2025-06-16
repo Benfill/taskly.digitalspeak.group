@@ -6,6 +6,7 @@ import { Header } from "@/components/layout/header";
 import { useWorkspace, WorkspaceProvider } from "@/lib/workspaceContext";
 import WorkspaceModal from "@/components/workspace/workspace-creation-modal";
 import { SpaceProvider, useSpace } from "@/lib/SpaceContext";
+import { TaskProvider } from "@/lib/taskContext";
 
 export default function DashboardLayout({
   children,
@@ -25,6 +26,10 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
 
   return (
     <SpaceProvider workspaceId={currentWorkspaceId} >
+      <TaskProvider spaceId={() => {
+        const {currentSpace} = useSpace()
+        return currentSpace?.id;
+      }}>
       <div className="bg-gray-100">
         <Header />
         <div className="flex">
@@ -35,6 +40,8 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </div>
+
+      </TaskProvider>
     </SpaceProvider>
   );
 }
