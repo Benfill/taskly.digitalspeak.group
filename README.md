@@ -92,6 +92,7 @@ A standalone authentication and authorization service is provided as a separate 
 - Secure endpoints with granular access control
 
 This ensures modularity, reusability, and centralized user management across future services.
+You can test it with [Auth Tester](./test-auth-integration.sh).
 
 ---
 
