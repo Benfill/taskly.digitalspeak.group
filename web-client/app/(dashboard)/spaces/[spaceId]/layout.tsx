@@ -18,6 +18,9 @@ import Link from "next/link"
 import { CreateTaskModal } from "@/components/task/create-task-modal"
 import CreateSpaceForm from "@/components/space/create-space-modal"
 import { useSpace } from "@/lib/SpaceContext"
+import { useTaskActions } from "@/lib/taskContext"
+import { TaskTypeResp } from "@/types/TaskType"
+
 
 // Mock users - you should replace this with actual user data from your API
 export const mockUsers = {
@@ -110,6 +113,10 @@ export default function SpaceLayout({ children, params }: SpaceLayoutProps) {
   const [isLoading, setIsLoading] = useState(false)
   const [isCreationModalOpen, setIsCreationModalOpen] = useState(false);
   const [error, setError] = useState<string | null>(null)
+  const { isTaskModalOpen } = useTaskActions();
+  const [statuses, setStatuses] = useState<Status[]>([])
+  const [taskTypes, setTaskTypes] = useState<TaskTypeResp[]>([])
+
 
   // Determine if we're showing a specific task list or space overview
   const isTaskListView = !!taskListId
@@ -153,6 +160,23 @@ export default function SpaceLayout({ children, params }: SpaceLayoutProps) {
     fetchData()
   }, [spaceId, taskListId, workspaceLoading, isTaskListView])
 
+
+  useEffect(() => {
+  const fetchData = async () => {
+    try {
+      const [statusesResponse, taskTypesResponse] = await Promise.all([
+        api.getStatuses(),
+        api.getTaskTypes() // assuming you have this method
+      ])
+      setStatuses(statusesResponse)
+      setTaskTypes(taskTypesResponse)
+    } catch (error) {
+      console.error('Failed to fetch statuses or task types:', error)
+    }
+  }
+
+  fetchData()
+}, [])
   // Get tasks count for each status
   const getTasksCountByStatus = () => {
     const statusCounts = {
@@ -299,7 +323,7 @@ export default function SpaceLayout({ children, params }: SpaceLayoutProps) {
         })}
       </div>
           {isSpaceModalOpen && <CreateSpaceForm onSubmit={createSpace} />}
-      {/* <CreateTaskModal isOpen={isCreationModalOpen} listId={taskListId!} onClose={toggleCreationModal} spaceId={spaceId}  /> */}
+      <CreateTaskModal isOpen={isTaskModalOpen} listId={taskListId!} spaceId={spaceId}  statuses={statuses} taskTypes={taskTypes}/>
       {/* This is where the page content will be rendered */}
       {children}
     </div>

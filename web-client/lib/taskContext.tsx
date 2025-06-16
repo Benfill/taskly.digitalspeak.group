@@ -63,7 +63,7 @@ export function TaskProvider({
   spaceId,
 }: {
   children: ReactNode;
-  spaceId: string; // The ID of the currently active space
+  spaceId: string | any 
 }) {
   // TaskList states
   const [currentTaskList, setCurrentTaskList] = useState<TaskList | null>(null);
@@ -494,6 +494,18 @@ export const useTaskListData = () => {
 
 export const useTaskListActions = () => {
   const {
+        currentTaskList,
+    taskLists,
+    isTaskListLoading,
+    isTaskListModalOpen,
+    taskListError,
+
+    // Task states
+    currentTask,
+    tasks,
+    isTaskLoading,
+    isTaskModalOpen,
+    taskError,
     changeTaskList,
     getTaskList,
     createTaskList,
@@ -505,6 +517,18 @@ export const useTaskListActions = () => {
   } = useTaskManagement();
 
   return {
+        currentTaskList,
+    taskLists,
+    isTaskListLoading,
+    isTaskListModalOpen,
+    taskListError,
+
+    // Task states
+    currentTask,
+    tasks,
+    isTaskLoading,
+    isTaskModalOpen,
+    taskError,
     changeTaskList,
     getTaskList,
     createTaskList,
@@ -522,8 +546,30 @@ export const useTaskData = () => {
 };
 
 export const useTaskActions = () => {
-  const { createTask, getTask, updateTask, deleteTask, refreshTasks, refreshCurrentTask, toggleTaskModal } =
+  const {    currentTaskList,
+    taskLists,
+    isTaskListLoading,
+    isTaskListModalOpen,
+    taskListError,
+
+    // Task states
+    currentTask,
+    tasks,
+    isTaskLoading,
+    isTaskModalOpen,
+    taskError, createTask, getTask, updateTask, deleteTask, refreshTasks, refreshCurrentTask, toggleTaskModal } =
     useTaskManagement();
 
-  return { createTask, getTask, updateTask, deleteTask, refreshTasks, refreshCurrentTask, toggleTaskModal };
+  return {    currentTaskList,
+    taskLists,
+    isTaskListLoading,
+    isTaskListModalOpen,
+    taskListError,
+
+    // Task states
+    currentTask,
+    tasks,
+    isTaskLoading,
+    isTaskModalOpen,
+    taskError, createTask, getTask, updateTask, deleteTask, refreshTasks, refreshCurrentTask, toggleTaskModal };
 };

@@ -6,6 +6,7 @@ import { Space, SpaceReq } from "@/types/Space";
 import { AuthResponse, LoginPayload, RegisterPayload } from '@/types/Auth';
 import { User } from '@/types/User';
 import { TaskList } from '@/types/TaskList';
+import { TaskTypeResp } from '@/types/TaskType';
 
 // Base API URL
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
@@ -113,4 +114,10 @@ export const api = {
   getUsers: () => apiRequest<User[]>("/users"),
   getUser: (id: string) => apiRequest<User>(`/users/${id}`),
   updateUser: (id: string, data: Partial<User>) => apiRequest<User>(`/users/${id}`, "PUT", data),
+
+  // Statuses
+    getStatuses: () => apiRequest<Status[]>("/statues"),
+
+      // Types
+    getTaskTypes: () => apiRequest<TaskTypeResp[]>("/task-types"),
 };

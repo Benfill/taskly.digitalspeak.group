@@ -20,7 +20,6 @@ import { useTaskListActions, useTaskManagement } from "@/lib/taskContext"
 
 interface CreateTaskModalProps {
   isOpen: boolean
-  onClose: () => void
   spaceId: string
   listId: string
   statuses: Status[]
@@ -29,7 +28,6 @@ interface CreateTaskModalProps {
 
 export function CreateTaskModal({ 
   isOpen, 
-  onClose, 
   spaceId, 
   listId,
   statuses,
@@ -52,7 +50,7 @@ export function CreateTaskModal({
   const [isLoading, setIsLoading] = useState(false)
   const [newTag, setNewTag] = useState("")
   const [showTagInput, setShowTagInput] = useState(false)
-  const { currentTaskList,  } = useTaskManagement();
+  const { currentTaskList, toggleTaskModal } = useTaskManagement();
 
   const users = [
     { id: "user1", name: "John Doe" },
@@ -86,7 +84,6 @@ export function CreateTaskModal({
         ...task,
         dueDate: selectedDate ? format(selectedDate, "yyyy-MM-dd") : undefined
       })
-      onClose()
       // Reset form
       setTask({
         name: "",
@@ -97,6 +94,7 @@ export function CreateTaskModal({
         listId: listId
       })
       setSelectedDate(undefined)
+      toggleTaskModal()
     } catch (error) {
       console.error("Failed to create task:", error)
     } finally {
@@ -109,7 +107,7 @@ export function CreateTaskModal({
   }
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
+    <Dialog open={isOpen} >
       <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>Create New Task</DialogTitle>
@@ -305,7 +303,7 @@ export function CreateTaskModal({
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="outline" onClick={toggleTaskModal}>
             Cancel
           </Button>
           <Button onClick={handleSave} disabled={!task.name || !task.status}>
