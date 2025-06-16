@@ -1,66 +1,42 @@
-version: '3.8'
-
 services:
-  postgres:
-    image: postgres:16
-    container_name: taskly-postgres
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: taskly
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgres-data:/var/lib/postgresql/data
-    networks:
-      - taskly-network
-
   auth-service:
     build:
       context: ./auth-service
-      dockerfile: Dockerfile
-    container_name: taskly-auth-service
-    depends_on:
-      - postgres
-    environment:
-      - DB_URL=jdbc:postgresql://postgres:5432/taskly
-      - DB_USERNAME=postgres
-      - DB_PASSWORD=postgres
-      - HIBERNATE_DDL_AUTO=update
-      - HIBERNATE_DIALECT=org.hibernate.dialect.PostgreSQLDialect
-      - JWT_SIGNING_KEY=your-jwt-secret-key-must-be-at-least-32-characters-long
-      - JWT_TOKEN_VALIDITY=86400000
     ports:
-      - "8081:8080"
+      - "8081:8081"
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
     networks:
-      - taskly-network
+      - springnet
+    depends_on:
+      - db
 
   api:
     build:
       context: ./api
-      dockerfile: Dockerfile
-    container_name: taskly-api
-    depends_on:
-      - postgres
-      - auth-service
-    environment:
-      - DB_URL=jdbc:postgresql://postgres:5432/taskly
-      - DB_USERNAME=postgres
-      - DB_PASSWORD=postgres
-      - HIBERNATE_DDL_AUTO=update
-      - HIBERNATE_DIALECT=org.hibernate.dialect.PostgreSQLDialect
-      - AUTH_SERVICE_URL=http://auth-service:8080
-      - JWT_SIGNING_KEY=your-jwt-secret-key-must-be-at-least-32-characters-long
-      - JWT_TOKEN_VALIDITY=86400000
-      - PORT=8080
     ports:
       - "8080:8080"
+    depends_on:
+      - auth-service
+      - db
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
     networks:
-      - taskly-network
+      - springnet
+
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: tasklydb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./pgdata:/var/lib/postgresql/data
+    networks:
+      - springnet
 
 networks:
-  taskly-network:
+  springnet:
     driver: bridge
-
-volumes:
-  postgres-data: 
