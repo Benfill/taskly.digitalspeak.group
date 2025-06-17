@@ -318,7 +318,7 @@ export default function SpaceLayout({ children, params }: SpaceLayoutProps) {
         })}
       </div>
           {isSpaceModalOpen && <CreateSpaceForm onSubmit={createSpace} />}
-          <CreateTaskModal isOpen={isTaskModalOpen} listId={taskListId!} spaceId={spaceId}  statuses={statuses} taskTypes={taskTypes}/>
+        {isTaskModalOpen &&  <CreateTaskModal listId={taskListId!} spaceId={spaceId}  statuses={statuses} onClose={toggleTaskModal} taskTypes={taskTypes}/>}
       {/* This is where the page content will be rendered */}
       {children}
     </div>

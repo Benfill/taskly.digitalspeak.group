@@ -1,29 +1,37 @@
 "use client"
 
 import { useState } from "react"
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Calendar } from "@/components/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Badge } from "@/components/ui/badge"
 import { format } from "date-fns"
-import { CalendarIcon, Plus } from "lucide-react"
+import { 
+  CalendarIcon, 
+  Plus, 
+  Users, 
+  Flag, 
+  X,
+  Paperclip,
+  Bell,
+  LayoutTemplateIcon as Template,
+  ChevronDown
+} from "lucide-react"
 import { Task, TaskPriority } from "@/types/Task"
 import { Status } from "@/types/Status"
-import Loader from "../loader"
 import { api } from "@/lib/api"
 import { TaskTypeResp } from "@/types/TaskType"
-import { useSpace } from "@/lib/SpaceContext"
-import { useTaskListActions, useTaskManagement } from "@/lib/taskContext"
+import { useTaskManagement } from "@/lib/taskContext"
 
-interface CreateTaskModalProps {
-  isOpen: boolean
+interface QuickTaskCreatorProps {
   spaceId: string
   listId: string
   statuses: Status[]
-  taskTypes: TaskTypeResp[],
+  taskTypes: TaskTypeResp[]
+  onClose?: () => void
 }
 
 export function CreateTaskModal({ 
@@ -31,11 +39,12 @@ export function CreateTaskModal({
   listId,
   statuses,
   taskTypes,
-}: CreateTaskModalProps) {
+  onClose
+}: QuickTaskCreatorProps) {
   const [task, setTask] = useState<Omit<Task, "id">>({
     name: "",
     description: "",
-    status: statuses.find(s => s.isDefault)?.id || "",
+    status: "TO DO", // Default status
     priority: "NORMAL",
     spaceId: spaceId,
     listId: listId,
@@ -47,14 +56,14 @@ export function CreateTaskModal({
 
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined)
   const [isLoading, setIsLoading] = useState(false)
-  const [newTag, setNewTag] = useState("")
-  const [showTagInput, setShowTagInput] = useState(false)
-  const { isTaskModalOpen, toggleTaskModal } = useTaskManagement();
+  const [showDescription, setShowDescription] = useState(false)
+  const [showAI, setShowAI] = useState(false)
+  const [activeTab, setActiveTab] = useState<'Task' | 'Doc' | 'Reminder' | 'Chat' | 'Whiteboard' | 'Dashboard'>('Task')
 
   const users = [
-    { id: "user1", name: "John Doe" },
-    { id: "user2", name: "Jane Smith" },
-    { id: "user3", name: "Alex Johnson" },
+    { id: "user1", name: "Anas Benfill", avatar: "AB" },
+    { id: "user2", name: "Jane Smith", avatar: "JS" },
+    { id: "user3", name: "Alex Johnson", avatar: "AJ" },
   ]
 
   const handleChange = (field: keyof Omit<Task, "id">, value: any) => {
@@ -64,36 +73,33 @@ export function CreateTaskModal({
     })
   }
 
-  const handleAddTag = () => {
-    if (newTag.trim() && !task.tags?.includes(newTag.trim())) {
-      handleChange("tags", [...(task.tags || []), newTag.trim()])
-      setNewTag("")
-      setShowTagInput(false)
-    }
-  }
-
-  const handleRemoveTag = (tagToRemove: string) => {
-    handleChange("tags", task.tags?.filter(tag => tag !== tagToRemove) || [])
-  }
-
   const handleSave = async () => {
+    if (!task.name.trim()) return
+    
     setIsLoading(true)
     try {
       await api.createTask({
         ...task,
         dueDate: selectedDate ? format(selectedDate, "yyyy-MM-dd") : undefined
       })
+      
       // Reset form
       setTask({
         name: "",
         description: "",
-        status: statuses.find(s => s.isDefault)?.id || "",
+        status: "TO DO",
         priority: "NORMAL",
         spaceId: spaceId,
-        listId: listId
+        listId: listId,
+        timeEstimate: undefined,
+        timeSpent: undefined,
+        tags: [],
+        parentTaskId: undefined
       })
       setSelectedDate(undefined)
-      toggleTaskModal()
+      setShowDescription(false)
+      setShowAI(false)
+      onClose?.()
     } catch (error) {
       console.error("Failed to create task:", error)
     } finally {
@@ -101,215 +107,225 @@ export function CreateTaskModal({
     }
   }
 
-  if (isLoading) {
-    return <Loader/>
-  }
+  const tabs = ['Task', 'Doc', 'Reminder', 'Chat', 'Whiteboard', 'Dashboard'] as const
 
   return (
-    <Dialog open={isTaskModalOpen} onOpenChange={toggleTaskModal}>
-      <DialogContent className="max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>Create New Task</DialogTitle>
-        </DialogHeader>
-
-        <div className="space-y-4">
-          <div>
-            <label className="text-sm font-medium mb-2 block">Task Name</label>
-            <Input
-              value={task.name}
-              onChange={(e) => handleChange("name", e.target.value)}
-              placeholder="Enter task name"
-            />
-          </div>
-
-          <div>
-            <label className="text-sm font-medium mb-2 block">Description</label>
-            <Textarea
-              value={task.description || ""}
-              onChange={(e) => handleChange("description", e.target.value)}
-              placeholder="Add a description..."
-              rows={3}
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="text-sm font-medium mb-2 block">Status</label>
-              <Select 
-                value={task.status} 
-                onValueChange={(value) => handleChange("status", value)}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select status" />
-                </SelectTrigger>
-                <SelectContent>
-                  {statuses.map((status) => (
-                    <SelectItem key={status.id} value={status.id}>
-                      <div className="flex items-center">
-                        {status.color && (
-                          <span 
-                            className="w-3 h-3 rounded-full mr-2" 
-                            style={{ backgroundColor: status.color }}
-                          />
-                        )}
-                        {status.name}
-                      </div>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-{/* 
-            <div>
-              <label className="text-sm font-medium mb-2 block">Task Type</label>
-              <Select 
-                value={currentTaskList} 
-                onValueChange={(value) => handleChange("type", value)}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select type" />
-                </SelectTrigger>
-                <SelectContent>
-                  {taskTypes.map((type) => (
-                    <SelectItem key={type.id} value={type.id}>
-                      <div className="flex items-center">
-                        {type.color && (
-                          <span 
-                            className="w-3 h-3 rounded-full mr-2" 
-                            style={{ backgroundColor: type.color }}
-                          />
-                        )}
-                        {type.name}
-                      </div>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div> */}
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="text-sm font-medium mb-2 block">Priority</label>
-              <Select 
-                value={task.priority} 
-                onValueChange={(value: TaskPriority) => handleChange("priority", value)}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select priority" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="URGENT">Urgent</SelectItem>
-                  <SelectItem value="HIGH">High</SelectItem>
-                  <SelectItem value="NORMAL">Normal</SelectItem>
-                  <SelectItem value="LOW">Low</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div>
-              <label className="text-sm font-medium mb-2 block">Assignee</label>
-              <Select 
-                value={task.assigneeId || ""} 
-                onValueChange={(value) => handleChange("assigneeId", value)}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Assign to..." />
-                </SelectTrigger>
-                <SelectContent>
-                  {users.map((user) => (
-                    <SelectItem key={user.id} value={user.id}>
-                      {user.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="text-sm font-medium mb-2 block">Due Date</label>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button variant="outline" className="w-full justify-start text-left font-normal">
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {selectedDate ? format(selectedDate, "PPP") : <span>Pick a date</span>}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0">
-                  <Calendar
-                    mode="single"
-                    selected={selectedDate}
-                    onSelect={setSelectedDate}
-                    initialFocus
-                  />
-                </PopoverContent>
-              </Popover>
-            </div>
-
-            <div>
-              <label className="text-sm font-medium mb-2 block">Time Estimate (hours)</label>
-              <Input
-                type="number"
-                value={task.timeEstimate || ""}
-                onChange={(e) => handleChange("timeEstimate", e.target.value ? parseFloat(e.target.value) : undefined)}
-                placeholder="Estimated time"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="text-sm font-medium mb-2 block">Tags</label>
-            <div className="flex flex-wrap gap-2 mb-2">
-              {task.tags?.map((tag) => (
-                <div key={tag} className="flex items-center bg-gray-100 px-2 py-1 rounded text-sm">
-                  {tag}
-                  <button 
-                    onClick={() => handleRemoveTag(tag)}
-                    className="ml-1 text-gray-500 hover:text-gray-700"
-                  >
-                    ×
-                  </button>
-                </div>
-              ))}
-            </div>
-            {showTagInput ? (
-              <div className="flex gap-2">
-                <Input
-                  value={newTag}
-                  onChange={(e) => setNewTag(e.target.value)}
-                  placeholder="Add tag"
-                  className="flex-1"
-                  onKeyDown={(e) => e.key === 'Enter' && handleAddTag()}
-                />
-                <Button size="sm" onClick={handleAddTag}>
-                  Add
-                </Button>
-              </div>
-            ) : (
-              <Button 
-                variant="outline" 
-                size="sm" 
-                onClick={() => setShowTagInput(true)}
-                className="flex items-center gap-1"
-              >
-                <Plus className="h-3 w-3" />
-                Add Tag
-              </Button>
-            )}
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+      <div className="bg-white border rounded-lg shadow-lg w-full max-w-2xl max-h-[90vh] overflow-hidden">
+        {/* Header with tabs */}
+        <div className="flex items-center border-b">
+          {tabs.map((tab) => (
+            <button
+              key={tab}
+              onClick={() => setActiveTab(tab)}
+              className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
+                activeTab === tab
+                  ? 'border-blue-500 text-blue-600 bg-blue-50'
+                  : 'border-transparent text-gray-500 hover:text-gray-700'
+              }`}
+            >
+              {tab}
+            </button>
+          ))}
+          <div className="ml-auto flex items-center px-4">
+            <Button variant="ghost" size="sm" onClick={onClose}>
+              <X className="h-4 w-4" />
+            </Button>
           </div>
         </div>
 
-        <DialogFooter>
-          <Button variant="outline" onClick={toggleTaskModal}>
-            Cancel
-          </Button>
-          <Button onClick={handleSave} disabled={!task.name || !task.status}>
-            Create Task
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        {/* Content */}
+        <div className="p-4 space-y-4">
+          {/* User selector */}
+          <div className="flex items-center gap-2 text-sm text-gray-600">
+            <Select defaultValue="user1">
+              <SelectTrigger className="w-auto border-none shadow-none p-0 h-auto">
+                <div className="flex items-center gap-2">
+                  <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs font-medium">
+                    AB
+                  </div>
+                  <span>Anas Benfill</span>
+                  <ChevronDown className="h-3 w-3" />
+                </div>
+              </SelectTrigger>
+              <SelectContent>
+                {users.map((user) => (
+                  <SelectItem key={user.id} value={user.id}>
+                    <div className="flex items-center gap-2">
+                      <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs font-medium">
+                        {user.avatar}
+                      </div>
+                      {user.name}
+                    </div>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <span className="text-gray-400">•</span>
+            <Select defaultValue="Task">
+              <SelectTrigger className="w-auto border-none shadow-none p-0 h-auto">
+                <div className="flex items-center gap-1">
+                  <span>Task</span>
+                  <ChevronDown className="h-3 w-3" />
+                </div>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Task">Task</SelectItem>
+                <SelectItem value="Subtask">Subtask</SelectItem>
+                <SelectItem value="Epic">Epic</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Task name input */}
+          <div>
+            <Input
+              value={task.name}
+              onChange={(e) => handleChange("name", e.target.value)}
+              placeholder="Task Name or type '/' for commands"
+              className="text-lg border-none shadow-none px-0 placeholder:text-gray-400 focus-visible:ring-0"
+            />
+          </div>
+
+          {/* Description section */}
+          {showDescription && (
+            <div>
+              <Textarea
+                value={task.description || ""}
+                onChange={(e) => handleChange("description", e.target.value)}
+                placeholder="Add description"
+                className="min-h-[80px] border-none shadow-none px-0 resize-none focus-visible:ring-0"
+              />
+            </div>
+          )}
+
+          {/* AI Writing assistant */}
+          {showAI && (
+            <div className="flex items-center gap-2 p-2 bg-purple-50 rounded-lg">
+              <div className="w-6 h-6 bg-gradient-to-r from-purple-500 to-pink-500 rounded flex items-center justify-center">
+                <span className="text-white text-xs">✨</span>
+              </div>
+              <span className="text-sm text-purple-700">Write with AI</span>
+            </div>
+          )}
+
+          {/* Action buttons row */}
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowDescription(!showDescription)}
+              className="flex items-center gap-1 text-gray-600"
+            >
+              📝 Add description
+            </Button>
+            
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowAI(!showAI)}
+              className="flex items-center gap-1 text-purple-600"
+            >
+              ✨ Write with AI
+            </Button>
+          </div>
+
+          {/* Quick action buttons */}
+          <div className="flex items-center gap-2 pt-2">
+            <Badge 
+              variant="secondary" 
+              className="bg-orange-100 text-orange-700 hover:bg-orange-200 cursor-pointer"
+            >
+              TO DO
+            </Badge>
+
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="ghost" size="sm" className="flex items-center gap-1 text-gray-600">
+                  <Users className="h-4 w-4" />
+                  Assignee
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-48 p-2">
+                {users.map((user) => (
+                  <div 
+                    key={user.id}
+                    className="flex items-center gap-2 p-2 hover:bg-gray-50 rounded cursor-pointer"
+                    onClick={() => handleChange("assigneeId", user.id)}
+                  >
+                    <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs font-medium">
+                      {user.avatar}
+                    </div>
+                    {user.name}
+                  </div>
+                ))}
+              </PopoverContent>
+            </Popover>
+
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="ghost" size="sm" className="flex items-center gap-1 text-gray-600">
+                  <CalendarIcon className="h-4 w-4" />
+                  Due date
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0">
+                <Calendar
+                  mode="single"
+                  selected={selectedDate}
+                  onSelect={setSelectedDate}
+                  initialFocus
+                />
+              </PopoverContent>
+            </Popover>
+
+            <Select value={task.priority} onValueChange={(value: TaskPriority) => handleChange("priority", value)}>
+              <SelectTrigger className="w-auto border-none shadow-none">
+                <div className="flex items-center gap-1 text-gray-600">
+                  <Flag className="h-4 w-4" />
+                  <span>Priority</span>
+                </div>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="URGENT">🔴 Urgent</SelectItem>
+                <SelectItem value="HIGH">🟡 High</SelectItem>
+                <SelectItem value="NORMAL">🟢 Normal</SelectItem>
+                <SelectItem value="LOW">🔵 Low</SelectItem>
+              </SelectContent>
+            </Select>
+
+            <Button variant="ghost" size="sm" className="text-gray-400">
+              •••
+            </Button>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="flex items-center justify-between p-4 border-t bg-gray-50">
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="sm" className="flex items-center gap-1 text-gray-600">
+              <Template className="h-4 w-4" />
+              Templates
+            </Button>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="sm">
+              <Paperclip className="h-4 w-4" />
+            </Button>
+            <Button variant="ghost" size="sm">
+              <Bell className="h-4 w-4" />
+            </Button>
+            <Button 
+              onClick={handleSave}
+              disabled={!task.name.trim() || isLoading}
+              className="bg-black text-white hover:bg-gray-800"
+            >
+              {isLoading ? "Creating..." : "Create Task"}
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
   )
 }
