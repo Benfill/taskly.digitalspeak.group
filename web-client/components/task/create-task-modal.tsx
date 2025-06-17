@@ -27,7 +27,6 @@ interface CreateTaskModalProps {
 }
 
 export function CreateTaskModal({ 
-  isOpen, 
   spaceId, 
   listId,
   statuses,
@@ -50,7 +49,7 @@ export function CreateTaskModal({
   const [isLoading, setIsLoading] = useState(false)
   const [newTag, setNewTag] = useState("")
   const [showTagInput, setShowTagInput] = useState(false)
-  const { currentTaskList, toggleTaskModal } = useTaskManagement();
+  const { isTaskModalOpen, toggleTaskModal } = useTaskManagement();
 
   const users = [
     { id: "user1", name: "John Doe" },
@@ -107,7 +106,7 @@ export function CreateTaskModal({
   }
 
   return (
-    <Dialog open={isOpen} >
+    <Dialog open={isTaskModalOpen} onOpenChange={toggleTaskModal}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>Create New Task</DialogTitle>

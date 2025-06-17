@@ -111,9 +111,8 @@ export default function SpaceLayout({ children, params }: SpaceLayoutProps) {
   const [space, setSpace] = useState<Space | null>(null)
   const [currentTaskList, setCurrentTaskList] = useState<TaskList | null>(null)
   const [isLoading, setIsLoading] = useState(false)
-  const [isCreationModalOpen, setIsCreationModalOpen] = useState(false);
   const [error, setError] = useState<string | null>(null)
-  const { isTaskModalOpen } = useTaskActions();
+  const { isTaskModalOpen, toggleTaskModal } = useTaskActions();
   const [statuses, setStatuses] = useState<Status[]>([])
   const [taskTypes, setTaskTypes] = useState<TaskTypeResp[]>([])
 
@@ -193,10 +192,6 @@ export default function SpaceLayout({ children, params }: SpaceLayoutProps) {
     })
     
     return statusCounts
-  }
-
-  function toggleCreationModal(){
-    setIsCreationModalOpen(!isCreationModalOpen)
   }
 
   // Loading state
@@ -286,7 +281,7 @@ export default function SpaceLayout({ children, params }: SpaceLayoutProps) {
             <SortAsc className="mr-2 h-4 w-4" />
             Sort
           </Button>
-          <Button onClick={toggleCreationModal} size="sm">
+          <Button onClick={toggleTaskModal} size="sm">
             <Plus className="mr-2 h-4 w-4" />
             New Task
           </Button>
@@ -323,7 +318,7 @@ export default function SpaceLayout({ children, params }: SpaceLayoutProps) {
         })}
       </div>
           {isSpaceModalOpen && <CreateSpaceForm onSubmit={createSpace} />}
-      <CreateTaskModal isOpen={isTaskModalOpen} listId={taskListId!} spaceId={spaceId}  statuses={statuses} taskTypes={taskTypes}/>
+          <CreateTaskModal isOpen={isTaskModalOpen} listId={taskListId!} spaceId={spaceId}  statuses={statuses} taskTypes={taskTypes}/>
       {/* This is where the page content will be rendered */}
       {children}
     </div>

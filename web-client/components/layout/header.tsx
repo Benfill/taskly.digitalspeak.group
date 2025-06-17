@@ -18,11 +18,13 @@ import {
 import { Input } from "@/components/ui/input"
 import { useRouter } from "next/navigation"
 import Loader from "../loader"
+import { useTaskActions } from "@/lib/taskContext"
 
 export function Header() {
   const { isLoading, user, logout} = useAuth()
   const [searchQuery, setSearchQuery] = useState("")
   const router = useRouter();
+  const {toggleTaskModal} = useTaskActions();
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
@@ -78,18 +80,9 @@ export function Header() {
 
       {/* Right side - Actions and User */}
       <div className="flex items-center gap-1">
-        {/* AI Button */}
-        <Button 
-          variant="ghost" 
-          size="sm"
-          className="text-gray-300 hover:text-white hover:bg-gray-700 px-2 py-1 text-sm rounded h-8 gap-1"
-        >
-          <Zap className="h-3 w-3" />
-          AI
-        </Button>
-
         {/* New Button */}
-        <Button 
+        <Button
+        onClick={toggleTaskModal}
           variant="ghost" 
           size="sm"
           className="text-gray-300 hover:text-white hover:bg-gray-700 px-2 py-1 text-sm rounded h-8 gap-1"
