@@ -31,6 +31,11 @@ public class WorkspaceMemberService implements IWorkspaceMemberService {
 	@Autowired
 	private UserRepository userRepository;
 
+	private WorkspaceMember getMemberById(UUID workspaceId, UUID id) {
+		return memberRepository.findByWorkspaceIdAndUserId(workspaceId, id)
+				.orElseThrow(() -> new ValidationException("User is not a member of this workspace"));
+	}
+
 	@Override
 	@Transactional
 	public WorkspaceMember addMemberToWorkspace(UUID workspaceId, UUID userId, WorkspaceRole role) {
@@ -80,8 +85,7 @@ public class WorkspaceMemberService implements IWorkspaceMemberService {
 		}
 
 		// Find the member
-		WorkspaceMember member = memberRepository.findByWorkspaceIdAndUserId(workspaceId, userId)
-				.orElseThrow(() -> new ValidationException("User is not a member of this workspace"));
+		WorkspaceMember member = getMemberById(workspaceId, userId);
 
 		// Check if the user is the owner
 		if (member.getRole() == WorkspaceRole.OWNER) {
@@ -108,8 +112,7 @@ public class WorkspaceMemberService implements IWorkspaceMemberService {
 		}
 
 		// Find the member
-		WorkspaceMember member = memberRepository.findByWorkspaceIdAndUserId(workspaceId, userId)
-				.orElseThrow(() -> new ValidationException("User is not a member of this workspace"));
+		WorkspaceMember member = getMemberById(workspaceId, userId);
 
 		// Check if trying to change the owner's role
 		if (member.getRole() == WorkspaceRole.OWNER) {
@@ -146,5 +149,10 @@ public class WorkspaceMemberService implements IWorkspaceMemberService {
 			WorkspaceRole role = member.getRole();
 			return role == WorkspaceRole.ADMIN || role == WorkspaceRole.OWNER;
 		}).orElse(false);
+	}
+
+	@Override
+	public WorkspaceMember getMemberOfWorkspace(UUID workspaceId, UUID memberId) {
+		return getMemberById(workspaceId, memberId);
 	}
 }

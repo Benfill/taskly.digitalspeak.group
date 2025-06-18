@@ -15,5 +15,7 @@ public interface IWorkspaceMemberService {
 
 	List<WorkspaceMember> getAllMembersOfWorkspace(UUID workspaceId);
 
+	WorkspaceMember getMemberOfWorkspace(UUID workspaceId, UUID memberId);
+
 	boolean isUserWorkspaceAdmin(UUID workspaceId, UUID userId);
 }
