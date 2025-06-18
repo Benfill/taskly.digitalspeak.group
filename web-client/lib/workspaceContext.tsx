@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
 import { api } from "./api";
-import { Workspace } from "@/types/Workspace";
+import { Workspace, WorkspaceMember } from "@/types/Workspace";
 
 // Define the shape of the workspace context
 interface WorkspaceContextType {
@@ -20,6 +20,9 @@ interface WorkspaceContextType {
   refreshWorkspaces: () => Promise<void>;
   refreshCurrentWorkspace: () => Promise<void>;
   toggleWorkspaceModal: () => void;
+
+    // Workspace Members management functions
+  getWorkspaceMembers: (workspaceId: string) => Promise<WorkspaceMember[]>;
   
   // Workspace CRUD operations
   createWorkspace: (data: Partial<Workspace>) => Promise<Workspace>;
@@ -37,6 +40,7 @@ const WorkspaceContext = createContext<WorkspaceContextType | undefined>(undefin
 // Workspace provider component
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [currentWorkspace, setCurrentWorkspace] = useState<Workspace | null>(null);
+   const [currentWorkspaceMembers, setCurrentWorkspaceMembers] = useState<WorkspaceMember[] | null>(null);
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isWorkspaceModalOpen,  setIsWorkspaceModalOpen] = useState(false);
@@ -103,6 +107,26 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       console.error("Failed to change workspace:", error);
       setError("Failed to change workspace");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Get All Workspace Members
+  const getWorkspaceMembers = async (workspaceId: string): Promise<WorkspaceMember[]> => {
+    try {
+      setIsLoading(true);
+      setError(null);
+      
+      const members = await api.getWorkspaceMembers(workspaceId);
+      
+      setCurrentWorkspaceMembers(members);
+      localStorage.setItem('currentWorkspaceId', workspaceId);
+      return members
+    } catch (error) {
+      console.error("Failed to change workspace:", error);
+      setError("Failed to change workspace");
+      return [];
     } finally {
       setIsLoading(false);
     }
@@ -261,6 +285,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     isCurrentWorkspace,
     hasWorkspaceAccess,
     toggleWorkspaceModal,
+    getWorkspaceMembers
   };
 
   return (
@@ -298,7 +323,9 @@ export const useWorkspaceActions = () => {
     deleteWorkspace,
     refreshWorkspaces,
     refreshCurrentWorkspace,
-    toggleWorkspaceModal
+    toggleWorkspaceModal, 
+    getWorkspaceMembers,
+        currentWorkspaceId 
   } = useWorkspace();
   
   return {
@@ -308,6 +335,8 @@ export const useWorkspaceActions = () => {
     deleteWorkspace,
     refreshWorkspaces,
     refreshCurrentWorkspace,
-    toggleWorkspaceModal
+    toggleWorkspaceModal,
+    getWorkspaceMembers,
+        currentWorkspaceId 
   };
 };

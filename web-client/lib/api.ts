@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { Status } from "@/types/Status";
 import { Task } from "@/types/Task";
-import { Workspace } from "@/types/Workspace";
+import { Workspace, WorkspaceMember } from "@/types/Workspace";
 import { Space, SpaceReq } from "@/types/Space";
 import { AuthResponse, LoginPayload, RegisterPayload } from '@/types/Auth';
 import { User } from '@/types/User';
@@ -88,6 +88,14 @@ export const api = {
   createWorkspace: (data: Partial<Workspace>) => apiRequest<Workspace>("/workspaces", "POST", data),
   updateWorkspace: (id: string, data: Partial<Workspace>) => apiRequest<Workspace>(`/workspaces/${id}`, "PUT", data),
   deleteWorkspace: (id: string) => apiRequest(`/workspaces/${id}`, "DELETE"),
+
+
+    // WorkspaceMembers
+  getWorkspaceMembers: (workspaceId: string) => apiRequest<WorkspaceMember[]>(`/workspace-members/${workspaceId}`),
+  getWorkspaceMember: (workspaceId: string, memberId: string) => apiRequest<WorkspaceMember>(`/workspace-members/${workspaceId}/${memberId}`),
+  addMemberToWorkspace: (data: Partial<WorkspaceMember>, ) => apiRequest<WorkspaceMember>(`/${data.workspace}/user/${data.user?.id}`, "POST", data),
+  removeMemberFromWorkspace: (data: Partial<WorkspaceMember>) => apiRequest(`/${data.workspace}/user/${data.user?.id}`, "DELETE"),
+  updateWorkspaceMemberRole: (workspaceId: string, data: Partial<WorkspaceMember>) => apiRequest<WorkspaceMember>(`${workspaceId}/user/${data.user?.id}/role}`, "PUT", data),
 
   // Spaces
   getSpaces: (workspaceId: string) => apiRequest<Space[]>(`/spaces/workspace/${workspaceId}`),

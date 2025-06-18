@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -12,7 +12,7 @@ import { format } from "date-fns"
 import { 
   CalendarIcon, 
   Plus, 
-  Users, 
+  Members, 
   Flag, 
   X,
   Paperclip,
@@ -24,7 +24,9 @@ import { Task, TaskPriority } from "@/types/Task"
 import { Status } from "@/types/Status"
 import { api } from "@/lib/api"
 import { TaskTypeResp } from "@/types/TaskType"
-import { useTaskManagement } from "@/lib/taskContext"
+import { useTaskActions, useTaskListActions, useTaskManagement } from "@/lib/taskContext"
+import { useWorkspaceActions, WorkspaceProvider } from "@/lib/workspaceContext"
+import { WorkspaceMember } from "@/types/Workspace"
 
 interface QuickTaskCreatorProps {
   spaceId: string
@@ -55,16 +57,28 @@ export function CreateTaskModal({
   })
 
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined)
+    const [members, setMemebers] = useState<WorkspaceMember[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [showDescription, setShowDescription] = useState(false)
   const [showAI, setShowAI] = useState(false)
-  const [activeTab, setActiveTab] = useState<'Task' | 'Doc' | 'Reminder' | 'Chat' | 'Whiteboard' | 'Dashboard'>('Task')
+  const [activeTab, setActiveTab] = useState<'Task' |'Task List' | 'Folder' | 'Status'>('Task')
+  const { createTask } = useTaskActions();
+  const { currentTaskList } = useTaskListActions();
+  const { getWorkspaceMembers, currentWorkspaceId } = useWorkspaceActions()
 
-  const users = [
-    { id: "user1", name: "Anas Benfill", avatar: "AB" },
-    { id: "user2", name: "Jane Smith", avatar: "JS" },
-    { id: "user3", name: "Alex Johnson", avatar: "AJ" },
-  ]
+  
+
+  useEffect(() =>  {
+    const fetchMembers = async () => {
+      try {
+        const data = await getWorkspaceMembers(currentWorkspaceId!)
+        setMemebers(data)
+      } catch (error) {
+        console.error
+      }
+    }
+    fetchMembers();
+  },[currentWorkspaceId])
 
   const handleChange = (field: keyof Omit<Task, "id">, value: any) => {
     setTask({
@@ -78,10 +92,10 @@ export function CreateTaskModal({
     
     setIsLoading(true)
     try {
-      await api.createTask({
+      await createTask({
         ...task,
-        dueDate: selectedDate ? format(selectedDate, "yyyy-MM-dd") : undefined
-      })
+        dueDate: selectedDate ? format(selectedDate, "yyyy-MM-dd") : undefined,
+      }, currentTaskList?.id!)
       
       // Reset form
       setTask({
@@ -107,7 +121,7 @@ export function CreateTaskModal({
     }
   }
 
-  const tabs = ['Task', 'Doc', 'Reminder', 'Chat', 'Whiteboard', 'Dashboard'] as const
+  const tabs = ['Task', 'Task List', 'Folder', 'Status'] as const
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
@@ -134,7 +148,7 @@ export function CreateTaskModal({
           </div>
         </div>
 
-        {/* Content */}
+        {/* Task Content */}
         <div className="p-4 space-y-4">
           {/* User selector */}
           <div className="flex items-center gap-2 text-sm text-gray-600">
@@ -149,13 +163,13 @@ export function CreateTaskModal({
                 </div>
               </SelectTrigger>
               <SelectContent>
-                {users.map((user) => (
-                  <SelectItem key={user.id} value={user.id}>
+                {members.map((m)=> (
+                  <SelectItem key={m.user.id} value={m.user.id}>
                     <div className="flex items-center gap-2">
                       <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs font-medium">
-                        {user.avatar}
+                        <img src={m.user.profilePicture ? m.user.profilePicture :  "/default-user.png"} alt="" />
                       </div>
-                      {user.name}
+                      {m.user.fullName}
                     </div>
                   </SelectItem>
                 ))}
@@ -242,12 +256,12 @@ export function CreateTaskModal({
             <Popover>
               <PopoverTrigger asChild>
                 <Button variant="ghost" size="sm" className="flex items-center gap-1 text-gray-600">
-                  <Users className="h-4 w-4" />
+                  <Members className="h-4 w-4" />
                   Assignee
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-48 p-2">
-                {users.map((user) => (
+                {members.map((user) => (
                   <div 
                     key={user.id}
                     className="flex items-center gap-2 p-2 hover:bg-gray-50 rounded cursor-pointer"
