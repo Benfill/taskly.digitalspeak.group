@@ -46,7 +46,7 @@ Comments, notifications, time tracking, custom fields, views and reports have no
 
 ## Access control
 
-Workspace roles are checked for reading, updating and deleting a workspace. The other resources, including workspace members, only require a logged-in user. See [Workspace roles](../README.md#workspace-roles).
+Workspace roles decide who can read, update and delete a workspace. This part is still in progress. See [Workspace roles](../README.md#workspace-roles).
 
 ## Code layout
 

@@ -79,7 +79,7 @@ The roles are `OWNER`, `ADMIN`, `DEVELOPPER` (spelled this way in the code), `ME
 
 The owner cannot be removed, and their role cannot be changed.
 
-**These checks cover the workspace itself only.** The member endpoints, spaces, folders, lists, tasks, statuses, tags and task types only require a logged-in user. No specific rule exists yet for `DEVELOPPER`, `MEMBER` and `GUEST`.
+Role-based access control is still in progress, and no specific rule exists yet for `DEVELOPPER`, `MEMBER` and `GUEST`. Use the project with sample data only.
 
 ## Tech stack
 
