@@ -1,11 +1,16 @@
 package group.digitalspeak.taskly.service.impl;
 
+import org.springframework.security.access.AccessDeniedException;
+import group.digitalspeak.taskly.vallidation.WorkspaceValidation;
+import group.digitalspeak.taskly.service.IAuthClientService;
+import group.digitalspeak.taskly.mapper.WorkspaceMemberMapper;
+import group.digitalspeak.taskly.dto.response.WorkspaceMemberResp;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.rest.webmvc.ResourceNotFoundException;
+import group.digitalspeak.taskly.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,9 +36,18 @@ public class WorkspaceMemberService implements IWorkspaceMemberService {
 	@Autowired
 	private UserRepository userRepository;
 
+	@Autowired
+	private WorkspaceValidation validator;
+
+	@Autowired
+	private WorkspaceMemberMapper mapper;
+
+	@Autowired
+	private IAuthClientService authService;
+
 	@Override
 	@Transactional
-	public WorkspaceMember addMemberToWorkspace(UUID workspaceId, UUID userId, WorkspaceRole role) {
+	public WorkspaceMemberResp addMemberToWorkspace(UUID workspaceId, UUID userId, WorkspaceRole role) {
 		if (workspaceId == null) {
 			throw new ValidationException("Workspace ID cannot be null");
 		}
@@ -45,6 +59,8 @@ public class WorkspaceMemberService implements IWorkspaceMemberService {
 		if (role == null) {
 			throw new ValidationException("Role cannot be null");
 		}
+
+		requireAssignableRole(validator.requireManager(workspaceId), role);
 
 		// Check if user and workspace exist
 		User user = userRepository.findById(userId)
@@ -65,7 +81,7 @@ public class WorkspaceMemberService implements IWorkspaceMemberService {
 		member.setRole(role);
 		member.setJoinedAt(LocalDateTime.now());
 
-		return memberRepository.save(member);
+		return mapper.entityToDto(memberRepository.save(member));
 	}
 
 	@Override
@@ -83,6 +99,11 @@ public class WorkspaceMemberService implements IWorkspaceMemberService {
 		WorkspaceMember member = memberRepository.findByWorkspaceIdAndUserId(workspaceId, userId)
 				.orElseThrow(() -> new ValidationException("User is not a member of this workspace"));
 
+		// Members may leave. Removing someone else needs a manager.
+		if (!userId.equals(authService.getCurrentUserId())) {
+			requireCanManage(validator.requireManager(workspaceId), member);
+		}
+
 		// Check if the user is the owner
 		if (member.getRole() == WorkspaceRole.OWNER) {
 			throw new ValidationException("Cannot remove the workspace owner");
@@ -94,7 +115,7 @@ public class WorkspaceMemberService implements IWorkspaceMemberService {
 
 	@Override
 	@Transactional
-	public WorkspaceMember updateMemberRole(UUID workspaceId, UUID userId, WorkspaceRole newRole) {
+	public WorkspaceMemberResp updateMemberRole(UUID workspaceId, UUID userId, WorkspaceRole newRole) {
 		if (workspaceId == null) {
 			throw new ValidationException("Workspace ID cannot be null");
 		}
@@ -111,6 +132,10 @@ public class WorkspaceMemberService implements IWorkspaceMemberService {
 		WorkspaceMember member = memberRepository.findByWorkspaceIdAndUserId(workspaceId, userId)
 				.orElseThrow(() -> new ValidationException("User is not a member of this workspace"));
 
+		WorkspaceRole currentUserRole = validator.requireManager(workspaceId);
+		requireCanManage(currentUserRole, member);
+		requireAssignableRole(currentUserRole, newRole);
+
 		// Check if trying to change the owner's role
 		if (member.getRole() == WorkspaceRole.OWNER) {
 			throw new ValidationException("Cannot change the workspace owner's role");
@@ -119,21 +144,23 @@ public class WorkspaceMemberService implements IWorkspaceMemberService {
 		// Update the role
 		member.setRole(newRole);
 
-		return memberRepository.save(member);
+		return mapper.entityToDto(memberRepository.save(member));
 	}
 
 	@Override
-	public List<WorkspaceMember> getAllMembersOfWorkspace(UUID workspaceId) {
+	public List<WorkspaceMemberResp> getAllMembersOfWorkspace(UUID workspaceId) {
 		if (workspaceId == null) {
 			throw new ValidationException("Workspace ID cannot be null");
 		}
+
+		validator.requireMember(workspaceId);
 
 		// Check if workspace exists
 		if (!workspaceRepository.existsById(workspaceId)) {
 			throw new ResourceNotFoundException("Workspace not found with id: " + workspaceId);
 		}
 
-		return memberRepository.findByWorkspaceId(workspaceId);
+		return mapper.entitiesToDto(memberRepository.findByWorkspaceId(workspaceId));
 	}
 
 	@Override
@@ -142,9 +169,27 @@ public class WorkspaceMemberService implements IWorkspaceMemberService {
 			return false;
 		}
 
+		validator.requireMember(workspaceId);
+
 		return memberRepository.findByWorkspaceIdAndUserId(workspaceId, userId).map(member -> {
 			WorkspaceRole role = member.getRole();
 			return role == WorkspaceRole.ADMIN || role == WorkspaceRole.OWNER;
 		}).orElse(false);
+	}
+
+	/** Ownership is set when the workspace is created. Only the owner appoints admins. */
+	private void requireAssignableRole(WorkspaceRole currentUserRole, WorkspaceRole role) {
+		if (role == WorkspaceRole.OWNER) {
+			throw new AccessDeniedException("The owner role cannot be assigned");
+		}
+		if (role == WorkspaceRole.ADMIN && currentUserRole != WorkspaceRole.OWNER) {
+			throw new AccessDeniedException("Only the workspace owner can appoint an admin");
+		}
+	}
+
+	private void requireCanManage(WorkspaceRole currentUserRole, WorkspaceMember member) {
+		if (member.getRole() == WorkspaceRole.ADMIN && currentUserRole != WorkspaceRole.OWNER) {
+			throw new AccessDeniedException("Only the workspace owner can manage an admin");
+		}
 	}
 }

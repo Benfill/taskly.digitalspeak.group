@@ -4,7 +4,8 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 
-import org.hibernate.service.spi.ServiceException;
+import group.digitalspeak.taskly.exception.ServiceException;
+import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -60,8 +61,8 @@ public class AuthClientService implements IAuthClientService {
 			HttpHeaders headers = new HttpHeaders();
 			headers.setContentType(MediaType.APPLICATION_JSON);
 
-			String requestBody = String.format("{\"email\":\"%s\",\"password\":\"%s\"}", email, password);
-			HttpEntity<String> request = new HttpEntity<>(requestBody, headers);
+			Map<String, String> requestBody = Map.of("email", email, "password", password);
+			HttpEntity<Map<String, String>> request = new HttpEntity<>(requestBody, headers);
 
 			AuthResponseDTO authResponse = restTemplate.postForObject(authServiceUrl + "/api/auth/login", request,
 					AuthResponseDTO.class);
@@ -127,8 +128,8 @@ public class AuthClientService implements IAuthClientService {
 			HttpHeaders headers = new HttpHeaders();
 			headers.setContentType(MediaType.APPLICATION_JSON);
 
-			String requestBody = String.format("{\"email\":\"%s\"}", email);
-			HttpEntity<String> request = new HttpEntity<>(requestBody, headers);
+			Map<String, String> requestBody = Map.of("email", email);
+			HttpEntity<Map<String, String>> request = new HttpEntity<>(requestBody, headers);
 
 			restTemplate.postForObject(authServiceUrl + "/api/auth/request-reset-password", request, Void.class);
 		} catch (HttpClientErrorException ex) {
@@ -146,8 +147,8 @@ public class AuthClientService implements IAuthClientService {
 			HttpHeaders headers = new HttpHeaders();
 			headers.setContentType(MediaType.APPLICATION_JSON);
 
-			String requestBody = String.format("{\"token\":\"%s\", \"newPassword\":\"%s\"}", token, newPassword);
-			HttpEntity<String> request = new HttpEntity<>(requestBody, headers);
+			Map<String, String> requestBody = Map.of("token", token, "newPassword", newPassword);
+			HttpEntity<Map<String, String>> request = new HttpEntity<>(requestBody, headers);
 
 			restTemplate.postForObject(authServiceUrl + "/api/auth/reset-password", request, Void.class);
 		} catch (HttpClientErrorException ex) {

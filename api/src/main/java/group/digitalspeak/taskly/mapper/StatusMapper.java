@@ -1,5 +1,8 @@
 package group.digitalspeak.taskly.mapper;
 
+import org.mapstruct.NullValuePropertyMappingStrategy;
+import org.mapstruct.MappingTarget;
+import org.mapstruct.BeanMapping;
 import java.util.List;
 
 import org.mapstruct.Mapper;
@@ -21,4 +24,7 @@ public interface StatusMapper {
 	Status dtoToEntity(StatusReq req);
 
 	List<StatusResp> entitiesToDto(List<Status> entities);
+
+	@BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+	void updateEntity(StatusReq req, @MappingTarget Status entity);
 }

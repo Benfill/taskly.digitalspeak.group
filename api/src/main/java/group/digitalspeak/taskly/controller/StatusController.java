@@ -57,10 +57,6 @@ public class StatusController {
 
 	}
 
-	public ResponseEntity<?> getStatusesByType(@PathVariable UUID typeId) {
-		return ResponseEntity.ok(service.getStatusesByType(typeId));
-	}
-
 	public ResponseEntity<?> getAllStatusesBySpaceAndType(@PathVariable UUID spaceId, @PathVariable UUID typeId) {
 		return ResponseEntity.ok(service.getAllStatusesBySpaceAndType(spaceId, typeId));
 

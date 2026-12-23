@@ -26,6 +26,8 @@ app:
   jwt:
     secret: ${JWT_SIGNING_KEY:your-256-bit-secret}
     expiration: ${JWT_TOKEN_VALIDITY:86400000}
+  demo:
+    admin-email: ${ADMIN_EMAIL:}
   auth:
     service:
       url: ${AUTH_SERVICE_URL:http://localhost:8081}

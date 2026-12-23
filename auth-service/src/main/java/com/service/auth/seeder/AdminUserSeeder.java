@@ -3,6 +3,7 @@ package com.service.auth.seeder;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,6 +31,11 @@ public class AdminUserSeeder extends BaseSeeder {
 	@Autowired
 	private PasswordEncoder passwordEncoder; // Inject PasswordEncoder
 
+	@Value("${auth.admin.email:}")
+	private String adminEmail;
+	@Value("${auth.admin.password:}")
+	private String adminPassword;
+
 	@Override
 	@Transactional // Ensure the entire seeding process for the admin user is transactional
 	public void seed() {
@@ -37,8 +43,6 @@ public class AdminUserSeeder extends BaseSeeder {
 			return;
 		}
 
-		final String adminEmail = "admin@gmail.com";
-		final String adminPassword = "password"; // You should use a strong, generated password in production
 		final String appName = "Taskly";
 		final String adminRoleName = "ROLE_ADMIN";
 
@@ -93,7 +97,10 @@ public class AdminUserSeeder extends BaseSeeder {
 
 	@Override
 	public boolean shouldRun() {
+		if (adminEmail.isBlank() || adminPassword.isBlank()) {
+			return false;
+		}
 		// This seeder should run if the admin user does not exist
-		return userRepository.findByEmail("admin@gmail.com").isEmpty();
+		return userRepository.findByEmail(adminEmail).isEmpty();
 	}
 }

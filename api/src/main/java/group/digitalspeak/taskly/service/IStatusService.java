@@ -21,8 +21,6 @@ public interface IStatusService {
 
 	List<StatusResp> getAllStatusesBySpace(UUID spaceId);
 
-	List<StatusResp> getStatusesByType(UUID typeId);
-
 	List<StatusResp> getAllStatusesBySpaceAndType(UUID spaceId, UUID typeId);
 
 	List<StatusResp> getBySpaceIdOrderByOrderIndexAsc(UUID spaceId);
