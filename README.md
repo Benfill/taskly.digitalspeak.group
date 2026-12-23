@@ -71,15 +71,15 @@ The API keeps no session. It accepts cross-origin requests from `http://localhos
 
 The roles are `OWNER`, `ADMIN`, `DEVELOPPER` (spelled this way in the code), `MEMBER` and `GUEST`. The person who creates a workspace becomes its owner.
 
-| Action on a workspace | Who can do it |
+| Action | Who can do it |
 | --- | --- |
-| Read | Creator and members |
-| Update | Creator, `OWNER`, `ADMIN` |
-| Delete | Creator, `OWNER` |
+| Read a workspace and its content | Every member |
+| Create, update and delete folders, task lists, tasks, tags and statuses | Every member except `GUEST` |
+| Update the workspace, manage its spaces and members | `OWNER`, `ADMIN` |
+| Appoint, change or remove an `ADMIN` | `OWNER` |
+| Delete the workspace | `OWNER` |
 
-The owner cannot be removed, and their role cannot be changed.
-
-Role-based access control is still in progress, and no specific rule exists yet for `DEVELOPPER`, `MEMBER` and `GUEST`. Use the project with sample data only.
+Members can leave a workspace. The owner cannot be removed, and their role cannot be changed. `DEVELOPPER` and `MEMBER` have the same rights for now.
 
 ## Tech stack
 
@@ -114,7 +114,7 @@ This starts PostgreSQL, the auth service and the API. The web client is not incl
 1. Create a PostgreSQL database named `tasklydb`.
 2. In both `.env` files, set `DB_URL=jdbc:postgresql://localhost:5432/tasklydb` and your database user and password.
 3. In `api/.env`, set `AUTH_SERVICE_URL=http://localhost:8081`.
-4. Start the auth service first, because it creates the demo account that the API uses for its sample data:
+4. Start the auth service first, because the API calls it:
 
    ```bash
    cd auth-service
@@ -137,13 +137,15 @@ npm install --legacy-peer-deps
 npm run dev
 ```
 
-Open <http://localhost:3000>. Create an account on the register page, or use the demo account that `AdminUserSeeder` in the auth service creates for local development. Remove that account before any deployment.
+Open <http://localhost:3000> and create an account on the register page.
+
+To start with an administrator and a sample workspace, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `auth-service/.env`, and the same `ADMIN_EMAIL` in `api/.env`, before the first start. Without them, no account and no sample data are created.
 
 ## Known limits
 
 - `npm run build` fails in the web client because the admin pages are empty. Use `npm run dev`.
 - The web client calls addresses that the API does not have: the lists of statuses and task types. The task creation form depends on them, so its choices stay empty.
-- Automated tests are limited to one test per service, which checks that the application starts. They need a running database.
+- The automated tests cover workspace permissions and login (26 tests in the API, 4 in the auth service). They run on an in-memory database. The web client has no tests.
 
 ## Documentation
 

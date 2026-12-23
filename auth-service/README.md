@@ -17,6 +17,7 @@ Copy `.env.example` to `.env`. The example values are for Docker Compose. To run
 | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | Database connection |
 | `JWT_SIGNING_KEY` | Base64 key of at least 32 bytes, from `openssl rand -base64 32` |
 | `JWT_TOKEN_VALIDITY` | Token lifetime in milliseconds, 24 hours by default |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Optional. First administrator, created at startup when both are set |
 
 ```bash
 mvn spring-boot:run
@@ -40,9 +41,10 @@ The last two expect `Authorization: Bearer <token>`.
 - Passwords are hashed with BCrypt.
 - Tokens are signed with HS256.
 - Password reset is not implemented, and tokens are not refreshed.
-- The first start creates global roles and a demo account for local development, defined in `AdminUserSeeder`. Remove it before any deployment.
+- No default account exists. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` to create the first administrator.
+- Tokens of disabled accounts are refused.
 - The global roles (`ROLE_ADMIN`, `ROLE_DEVELOPER`, `ROLE_MEMBER`, `ROLE_VIEWER`) are not used by the API, which has its own [workspace roles](../README.md#workspace-roles).
 
 ## Tests
 
-`mvn test` runs one test, which checks that the application starts. It needs the database configured above.
+`mvn test` runs 4 tests: 3 for authentication and 1 that checks that the application starts. They use an H2 database in memory, so no database server is needed.

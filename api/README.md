@@ -24,7 +24,9 @@ Copy `.env.example` to `.env`. The example values are for Docker Compose. To run
 mvn spring-boot:run
 ```
 
-The API listens on <http://localhost:8080>. If the demo admin account exists, a first start adds a sample workspace, space, folder and lists.
+| `ADMIN_EMAIL` | Optional. Account that receives the sample data | Same value as in the auth service |
+
+The API listens on <http://localhost:8080>. If `ADMIN_EMAIL` is set and that account exists, a first start adds a sample workspace, space, folder and list.
 
 ## Endpoints
 
@@ -46,7 +48,7 @@ Comments, notifications, time tracking, custom fields, views and reports have no
 
 ## Access control
 
-Workspace roles decide who can read, update and delete a workspace. This part is still in progress. See [Workspace roles](../README.md#workspace-roles).
+The API checks the workspace role of the caller on every workspace, member, space, folder, list, task, tag and status, and refuses requests that mix resources from two workspaces. Task types are shared, and only their creator can change them. See [Workspace roles](../README.md#workspace-roles).
 
 ## Code layout
 
@@ -67,4 +69,4 @@ src/main/java/group/digitalspeak/taskly/
 
 ## Tests
 
-`mvn test` runs one test, which checks that the application starts. It needs the database configured above.
+`mvn test` runs 26 tests: 25 for workspace permissions and 1 that checks that the application starts. They use an H2 database in memory, so no database server is needed.
