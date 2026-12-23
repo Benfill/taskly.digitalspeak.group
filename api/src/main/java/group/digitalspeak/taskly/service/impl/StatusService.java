@@ -1,6 +1,8 @@
 package group.digitalspeak.taskly.service.impl;
 
-import java.util.ArrayList;
+import jakarta.validation.ValidationException;
+import org.springframework.security.access.AccessDeniedException;
+import group.digitalspeak.taskly.vallidation.WorkspaceValidation;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -8,7 +10,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.rest.webmvc.ResourceNotFoundException;
+import group.digitalspeak.taskly.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
 import group.digitalspeak.taskly.dto.request.OrderedStatusReq;
@@ -36,6 +38,9 @@ public class StatusService implements IStatusService {
 	private ITaskTypeService taskTypeService;
 
 	@Autowired
+	private WorkspaceValidation validator;
+
+	@Autowired
 	private StatusMapper mapper;
 
 	@Override
@@ -45,12 +50,14 @@ public class StatusService implements IStatusService {
 
 	@Override
 	public StatusResp createStatus(StatusReq status) {
-		Status newStatus = mapper.dtoToEntity(status);
-
-		if (status.getSpaceId() != null) {
-			Space space = spaceService.getById(status.getSpaceId());
-			newStatus.setSpace(space);
+		if (status.getSpaceId() == null) {
+			throw new ValidationException("Space id is required");
 		}
+		Space space = spaceService.getById(status.getSpaceId());
+		validator.requireContributor(space.getWorkspace().getId());
+
+		Status newStatus = mapper.dtoToEntity(status);
+		newStatus.setSpace(space);
 
 		if (status.getTypeId() != null) {
 			TaskType taskType = taskTypeService.getById(status.getTypeId());
@@ -58,82 +65,89 @@ public class StatusService implements IStatusService {
 		}
 
 		return mapper.entityToDto(repository.save(newStatus));
-
 	}
 
 	@Override
 	public StatusResp updateStatus(UUID id, StatusReq status) {
 		Status existingStatus = getById(id);
+		validator.requireContributor(workspaceIdOf(existingStatus));
 
-		Status updatedStatus = mapper.dtoToEntity(status);
 		if (status.getSpaceId() != null) {
 			Space space = spaceService.getById(status.getSpaceId());
-			updatedStatus.setSpace(space);
+			validator.requireContributor(space.getWorkspace().getId());
+			existingStatus.setSpace(space);
 		}
 
 		if (status.getTypeId() != null) {
 			TaskType taskType = taskTypeService.getById(status.getTypeId());
-			updatedStatus.setType(taskType);
+			existingStatus.setType(taskType);
 		}
 
-		updatedStatus.setId(existingStatus.getId());
+		mapper.updateEntity(status, existingStatus);
 
-		return mapper.entityToDto(repository.save(updatedStatus));
+		return mapper.entityToDto(repository.save(existingStatus));
 	}
 
 	@Override
 	public void deleteStatus(UUID id) {
 		Status status = getById(id);
+		validator.requireContributor(workspaceIdOf(status));
 		repository.delete(status);
 	}
 
 	@Override
 	public StatusResp getStatusById(UUID id) {
 		Status status = getById(id);
+		validator.requireMember(workspaceIdOf(status));
 		return mapper.entityToDto(status);
 	}
 
 	@Override
 	public List<StatusResp> getAllStatusesBySpace(UUID spaceId) {
+		requireSpaceMember(spaceId);
 		return mapper.entitiesToDto(repository.findBySpaceId(spaceId));
 	}
 
 	@Override
-	public List<StatusResp> getStatusesByType(UUID typeId) {
-		return mapper.entitiesToDto(repository.findByTypeId(typeId));
-	}
-
-	@Override
 	public List<StatusResp> getAllStatusesBySpaceAndType(UUID spaceId, UUID typeId) {
+		requireSpaceMember(spaceId);
 		return mapper.entitiesToDto(repository.findBySpaceIdAndTypeId(spaceId, typeId));
 	}
 
 	@Override
 	public void reorderStatuses(UUID spaceId, OrderedStatusReq statusReq) {
+		validator.requireContributor(spaceService.getById(spaceId).getWorkspace().getId());
+
 		List<UUID> orderedStatusIds = statusReq.getOrderedStatusIds();
-		List<Status> statuses = repository.findAllById(orderedStatusIds);
+		Map<UUID, Status> statusMap = repository.findAllById(orderedStatusIds).stream()
+				.collect(Collectors.toMap(Status::getId, Function.identity()));
 
-		Map<UUID, Status> statusMap = statuses.stream().collect(Collectors.toMap(Status::getId, Function.identity()));
-		List<Status> reorderedStatuses = new ArrayList<>();
-
-		for (UUID id : orderedStatusIds) {
-			Status s = statusMap.get(id);
-			if (s != null) {
-				reorderedStatuses.add(s);
-			} else {
-				System.err.println("Warning: Status with ID " + id + " not found.");
+		for (int i = 0; i < orderedStatusIds.size(); i++) {
+			Status status = statusMap.get(orderedStatusIds.get(i));
+			if (status == null || status.getSpace() == null || !spaceId.equals(status.getSpace().getId())) {
+				throw new ValidationException("Every status must belong to the space");
 			}
+			status.setOrderIndex(i);
 		}
 
-		for (int i = 0; i < reorderedStatuses.size(); i++) {
-			reorderedStatuses.get(i).setOrderIndex(i);
-		}
-		repository.saveAll(reorderedStatuses);
+		repository.saveAll(statusMap.values());
 	}
 
 	@Override
 	public List<StatusResp> getBySpaceIdOrderByOrderIndexAsc(UUID spaceId) {
+		requireSpaceMember(spaceId);
 		return mapper.entitiesToDto(repository.findBySpaceIdOrderByOrderIndexAsc(spaceId));
 	}
 
+	private void requireSpaceMember(UUID spaceId) {
+		validator.requireMember(spaceService.getById(spaceId).getWorkspace().getId());
+	}
+
+	/** Older statuses may have no space, so nobody can be authorized on them. */
+	private UUID workspaceIdOf(Status status) {
+		if (status.getSpace() == null) {
+			throw new AccessDeniedException("This status does not belong to a workspace");
+		}
+		return status.getSpace().getWorkspace().getId();
+	}
 }

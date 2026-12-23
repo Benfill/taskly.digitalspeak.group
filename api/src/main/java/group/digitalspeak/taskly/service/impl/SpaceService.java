@@ -1,10 +1,12 @@
 package group.digitalspeak.taskly.service.impl;
 
+import org.springframework.security.access.AccessDeniedException;
+import group.digitalspeak.taskly.vallidation.WorkspaceValidation;
 import java.util.List;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.rest.webmvc.ResourceNotFoundException;
+import group.digitalspeak.taskly.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
 import group.digitalspeak.taskly.dto.request.SpaceReq;
@@ -32,6 +34,9 @@ public class SpaceService implements ISpaceService {
 	@Autowired
 	private StatusRepository statusRepository;
 
+	@Autowired
+	private WorkspaceValidation validator;
+
 	@Override
 	public Space getById(UUID id) {
 		return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Space not found"));
@@ -39,6 +44,7 @@ public class SpaceService implements ISpaceService {
 
 	@Override
 	public SpaceResp createSpace(SpaceReq dto) {
+		validator.requireManager(dto.getWorkspaceId());
 		Workspace workspace = workspaceService.getWorkspaceById(dto.getWorkspaceId());
 		Space space = mapper.dtoToEntity(dto);
 		space.setWorkspace(workspace);
@@ -50,19 +56,17 @@ public class SpaceService implements ISpaceService {
 	public SpaceResp updateSpace(UUID id, SpaceReq dto) {
 		Space existingSpace = getById(id);
 
-		// Create a new entity from DTO
-		Space updatedData = mapper.dtoToEntity(dto);
+		validator.requireManager(existingSpace.getWorkspace().getId());
 
-		if (existingSpace.getWorkspace().getId() != dto.getWorkspaceId()) {
-			Workspace workspace = workspaceService.getWorkspaceById(dto.getWorkspaceId());
-			updatedData.setWorkspace(workspace);
+		if (!existingSpace.getWorkspace().getId().equals(dto.getWorkspaceId())) {
+			validator.requireManager(dto.getWorkspaceId());
+			existingSpace.setWorkspace(workspaceService.getWorkspaceById(dto.getWorkspaceId()));
 		}
 
-		// Keep the same ID
-		updatedData.setId(existingSpace.getId());
+		mapper.updateEntity(dto, existingSpace);
 
 		// Save the updated workspace
-		Space updatedWorkspace = repository.save(updatedData);
+		Space updatedWorkspace = repository.save(existingSpace);
 		return mapper.entityToDto(updatedWorkspace);
 	}
 
@@ -70,28 +74,33 @@ public class SpaceService implements ISpaceService {
 	public void deleteSpace(UUID id) {
 		Space existingSpace = getById(id);
 
+		validator.requireManager(existingSpace.getWorkspace().getId());
 		repository.delete(existingSpace);
 
 	}
 
 	@Override
 	public SpaceResp getSpaceById(UUID id) {
-		return mapper.entityToDto(getById(id));
+		Space space = getById(id);
+		validator.requireMember(space.getWorkspace().getId());
+		return mapper.entityToDto(space);
 	}
 
 	@Override
 	public List<SpaceResp> getAllSpaces(UUID workspaceId) {
-		return mapper.entitiesToDto(repository.findByWorkspaceId(workspaceId));
+		return getAllSpacesByWorkspace(workspaceId);
 	}
 
 	@Override
 	public List<SpaceResp> getAllSpacesByWorkspace(UUID workspaceId) {
+		validator.requireMember(workspaceId);
 		List<Space> spaces = repository.findByWorkspaceId(workspaceId);
 		return mapper.entitiesToDto(spaces);
 	}
 
 	@Override
 	public List<SpaceResp> searchSpacesInWorkspace(UUID workspaceId, String name) {
+		validator.requireMember(workspaceId);
 		List<Space> spaces = repository.findByWorkspaceIdAndName(workspaceId, name);
 		return mapper.entitiesToDto(spaces);
 	}
@@ -100,10 +109,17 @@ public class SpaceService implements ISpaceService {
 	public GlobalResp assignStatusToSpace(StatusAssignmentReq req) {
 		Space space = getById(req.getSpaceId());
 
-		List<Status> statuses = statusRepository.findAllById(req.getStatusIds());
-		space.setStatuses(statuses);
+		UUID workspaceId = space.getWorkspace().getId();
+		validator.requireManager(workspaceId);
 
-		repository.save(space);
+		List<Status> statuses = statusRepository.findAllById(req.getStatusIds());
+		for (Status status : statuses) {
+			if (status.getSpace() == null || !workspaceId.equals(status.getSpace().getWorkspace().getId())) {
+				throw new AccessDeniedException("The status belongs to another workspace");
+			}
+			status.setSpace(space);
+		}
+		statusRepository.saveAll(statuses);
 
 		return GlobalResp.builder().message("Task statuses assigned successfully").build();
 	}

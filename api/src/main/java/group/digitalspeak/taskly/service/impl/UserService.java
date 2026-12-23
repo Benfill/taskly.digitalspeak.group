@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.rest.webmvc.ResourceNotFoundException;
+import group.digitalspeak.taskly.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
 import group.digitalspeak.taskly.model.entity.User;

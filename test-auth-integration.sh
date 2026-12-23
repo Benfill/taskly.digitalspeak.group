@@ -11,7 +11,7 @@ export DB_USERNAME=postgres
 export DB_PASSWORD=postgres
 export HIBERNATE_DDL_AUTO=update
 export HIBERNATE_DIALECT=org.hibernate.dialect.PostgreSQLDialect
-export JWT_SIGNING_KEY=your-jwt-secret-key-must-be-at-least-32-characters-long
+export JWT_SIGNING_KEY=$(openssl rand -base64 48 | tr -d '\n')
 export JWT_TOKEN_VALIDITY=86400000
 
 # Instructions for manual testing

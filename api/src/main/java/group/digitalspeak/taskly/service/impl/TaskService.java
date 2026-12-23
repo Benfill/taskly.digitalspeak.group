@@ -1,11 +1,14 @@
 package group.digitalspeak.taskly.service.impl;
 
+import group.digitalspeak.taskly.service.IAuthClientService;
+import group.digitalspeak.taskly.service.IStatusService;
+import java.util.ArrayList;
+import group.digitalspeak.taskly.vallidation.WorkspaceValidation;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.rest.webmvc.ResourceNotFoundException;
+import group.digitalspeak.taskly.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
 import group.digitalspeak.taskly.dto.request.TaskDateDto;
@@ -49,134 +52,157 @@ public class TaskService implements ITaskService {
 	@Autowired
 	private ITaskTypeService typeService;
 
+	@Autowired
+	private IStatusService statusService;
+
+	@Autowired
+	private IAuthClientService authService;
+
+	@Autowired
+	private WorkspaceValidation validator;
+
 	public Task getById(UUID id) {
 		return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Task not found"));
 	}
 
 	@Override
 	public TaskResp createTask(TaskReq dto) {
-		Task parent;
-		Task newTask = mapper.dtoToEntity(dto);
-
 		if (dto.getTaskListId() == null) {
 			throw new ValidationException("Task list id is required");
 		}
-		if (dto.getParentId() != null) {
-			parent = getById(dto.getParentId());
-			newTask.setParent(parent);
+		if (dto.getTypeId() == null) {
+			throw new ValidationException("Task type id is required");
 		}
-		TaskType type = typeService.getById(dto.getTypeId());
 
 		TaskList taskList = taskListService.getById(dto.getTaskListId());
+		UUID workspaceId = taskList.getSpace().getWorkspace().getId();
+		validator.requireContributor(workspaceId);
+
+		Task newTask = mapper.dtoToEntity(dto);
+		if (dto.getParentId() != null) {
+			newTask.setParent(getInWorkspace(dto.getParentId(), workspaceId));
+		}
 		newTask.setTaskList(taskList);
-		newTask.setType(type);
+		newTask.setType(typeService.getById(dto.getTypeId()));
 
-		return mapper.entityToDto(newTask);
-
+		return mapper.entityToDto(repository.save(newTask));
 	}
 
 	@Override
 	public TaskResp updateTask(UUID id, TaskReq req) {
-		Task existingTask = getById(id);
+		Task existingTask = getForUpdate(id);
+		UUID workspaceId = workspaceIdOf(existingTask);
 
-		Task updatedData = mapper.dtoToEntity(req);
+		if (req.getTaskListId() != null) {
+			TaskList taskList = taskListService.getById(req.getTaskListId());
+			if (!workspaceId.equals(taskList.getSpace().getWorkspace().getId())) {
+				throw new ValidationException("The task list must be in the same workspace");
+			}
+			existingTask.setTaskList(taskList);
+		}
+		if (req.getParentId() != null) {
+			if (req.getParentId().equals(id)) {
+				throw new ValidationException("A task cannot be its own parent");
+			}
+			existingTask.setParent(getInWorkspace(req.getParentId(), workspaceId));
+		}
+		if (req.getTypeId() != null) {
+			existingTask.setType(typeService.getById(req.getTypeId()));
+		}
 
-		updatedData.setId(existingTask.getId());
+		mapper.updateEntity(req, existingTask);
 
-		Task updatedTask = repository.save(updatedData);
-		return mapper.entityToDto(updatedTask);
+		return mapper.entityToDto(repository.save(existingTask));
 	}
 
 	@Override
 	public void deleteTask(UUID id) {
-		Task task = getById(id);
-		repository.delete(task);
-
+		repository.delete(getForUpdate(id));
 	}
 
 	@Override
 	public TaskResp getTaskById(UUID id) {
-		return mapper.entityToDto(getById(id));
+		Task task = getById(id);
+		validator.requireMember(workspaceIdOf(task));
+		return mapper.entityToDto(task);
 	}
 
 	@Override
 	public List<TaskResp> getAllTasksByList(UUID listId) {
+		validator.requireMember(taskListService.getById(listId).getSpace().getWorkspace().getId());
 		return mapper.entitiesToDto(repository.findByListId(listId));
 	}
 
 	@Override
-	public TaskResp getSubtask(UUID parentTaskId) {
-		return mapper.entityToDto(repository.findBySubtasksId(parentTaskId));
-
-	}
-
-	@Override
 	public TaskResp assignTaskToUser(UUID taskId, UUID userId) {
-		User user = userService.getUserById(userId);
-		Task task = getById(taskId);
+		Task task = getForUpdate(taskId);
+		if (!validator.isMember(workspaceIdOf(task), userId)) {
+			throw new ValidationException("The user is not a member of this workspace");
+		}
 
-		List<User> assignees = task.getAssignees().stream().filter(u -> !u.getId().equals(user.getId()))
-				.collect(Collectors.toList());
-
+		List<User> assignees = assigneesWithout(task, userId);
+		assignees.add(userService.getUserById(userId));
 		task.setAssignees(assignees);
 
-		assignees.add(user);
-		Task updatedTask = repository.save(task);
-		return mapper.entityToDto(updatedTask);
+		return mapper.entityToDto(repository.save(task));
 	}
 
 	@Override
 	public TaskResp unassignTaskFromUser(UUID taskId, UUID userId) {
-		User user = userService.getUserById(userId);
-		Task task = getById(taskId);
+		Task task = getForUpdate(taskId);
+		task.setAssignees(assigneesWithout(task, userId));
 
-		List<User> assignees = task.getAssignees().stream().filter(u -> !u.getId().equals(user.getId()))
-				.collect(Collectors.toList());
-
-		task.setAssignees(assignees);
-		Task updatedTask = repository.save(task);
-		return mapper.entityToDto(updatedTask);
+		return mapper.entityToDto(repository.save(task));
 	}
 
 	@Override
 	public TaskResp addTagToTask(UUID taskId, UUID tagId) {
-		Task task = getById(taskId);
+		Task task = getForUpdate(taskId);
 		Tag tag = tagService.getById(tagId);
+		if (!workspaceIdOf(task).equals(tag.getSpace().getWorkspace().getId())) {
+			throw new ValidationException("The tag must be in the same workspace");
+		}
 
-		List<Tag> tags = task.getTags();
-
-		tags = task.getTags().stream().filter(u -> !u.getId().equals(tagId)).collect(Collectors.toList());
-
+		List<Tag> tags = new ArrayList<>();
+		if (task.getTags() != null) {
+			task.getTags().stream().filter(t -> !t.getId().equals(tagId)).forEach(tags::add);
+		}
 		tags.add(tag);
 		task.setTags(tags);
 
-		return mapper.entityToDto((repository.save(task)));
-
+		return mapper.entityToDto(repository.save(task));
 	}
 
 	@Override
 	public List<TaskResp> searchTasks(String query) {
-		return mapper.entitiesToDto(repository.findByNameContainingIgnoreCase(query));
+		return mapper.entitiesToDto(repository.searchByNameForMember(query, authService.getCurrentUserId()));
 	}
 
 	@Override
 	public TaskResp changeTaskStatus(UUID taskId, Status status) {
-		Task task = getById(taskId);
-
-		task.setStatus(status);
+		if (status.getId() == null) {
+			throw new ValidationException("Status id is required");
+		}
+		Task task = getForUpdate(taskId);
+		Status newStatus = statusService.getById(status.getId());
+		if (newStatus.getSpace() == null
+				|| !workspaceIdOf(task).equals(newStatus.getSpace().getWorkspace().getId())) {
+			throw new ValidationException("The status must be in the same workspace");
+		}
+		task.setStatus(newStatus);
 
 		return mapper.entityToDto(repository.save(task));
-
 	}
 
 	@Override
 	public List<TaskResp> getTasksWithDueDateBetween(TaskDateDto dto) {
-		return mapper.entitiesToDto(repository.findByDueDateBetween(dto.getStart(), dto.getEnd()));
+		return mapper.entitiesToDto(
+				repository.findByDueDateBetweenForMember(dto.getStart(), dto.getEnd(), authService.getCurrentUserId()));
 	}
 
 	@Override
 	public GlobalResp assignTypeToTask(TypeAssignmentReq req) {
-		Task task = getById(req.getTaskId());
+		Task task = getForUpdate(req.getTaskId());
 		TaskType type = typeService.getById(req.getTypeId());
 
 		task.setType(type);
@@ -185,4 +211,29 @@ public class TaskService implements ITaskService {
 		return GlobalResp.builder().message("Task type assigned successfully").build();
 	}
 
+	private Task getForUpdate(UUID id) {
+		Task task = getById(id);
+		validator.requireContributor(workspaceIdOf(task));
+		return task;
+	}
+
+	private Task getInWorkspace(UUID id, UUID workspaceId) {
+		Task task = getById(id);
+		if (!workspaceId.equals(workspaceIdOf(task))) {
+			throw new ValidationException("The parent task must be in the same workspace");
+		}
+		return task;
+	}
+
+	private UUID workspaceIdOf(Task task) {
+		return task.getTaskList().getSpace().getWorkspace().getId();
+	}
+
+	private List<User> assigneesWithout(Task task, UUID userId) {
+		List<User> assignees = new ArrayList<>();
+		if (task.getAssignees() != null) {
+			task.getAssignees().stream().filter(u -> !u.getId().equals(userId)).forEach(assignees::add);
+		}
+		return assignees;
+	}
 }
