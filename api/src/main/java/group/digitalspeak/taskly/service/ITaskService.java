@@ -33,7 +33,5 @@ public interface ITaskService {
 
 	TaskResp unassignTaskFromUser(UUID taskId, UUID userId);
 
-	TaskResp getSubtask(UUID parentTaskId);
-
 	GlobalResp assignTypeToTask(TypeAssignmentReq req);
 }

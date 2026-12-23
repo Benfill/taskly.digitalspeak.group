@@ -1,5 +1,6 @@
 package group.digitalspeak.taskly.model.entity;
 
+import java.util.UUID;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
@@ -28,4 +29,8 @@ public class TaskType extends BaseEntity {
 
 	@Column(name = "is_default")
 	private Boolean isDefault;
+
+	/** Task types are shared, so only their creator may change them. */
+	@Column(name = "creator_id")
+	private UUID creatorId;
 }

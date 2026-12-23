@@ -1,5 +1,8 @@
 package group.digitalspeak.taskly.mapper;
 
+import org.mapstruct.NullValuePropertyMappingStrategy;
+import org.mapstruct.MappingTarget;
+import org.mapstruct.BeanMapping;
 import java.util.List;
 
 import org.mapstruct.Mapper;
@@ -49,4 +52,7 @@ public abstract class TaskMapper { // Changed to abstract class
 	public abstract Task dtoToEntity(TaskReq savedTask);
 
 	public abstract List<TaskResp> entitiesToDto(List<Task> entities);
+
+	@BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+	public abstract void updateEntity(TaskReq req, @MappingTarget Task entity);
 }

@@ -1,5 +1,6 @@
 package group.digitalspeak.taskly.seeder;
 
+import org.springframework.beans.factory.annotation.Value;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -46,9 +47,17 @@ public class DataSeeder implements CommandLineRunner {
 	private final CustomFieldRepository customFieldRepo;
 	private final UserRepository userRepository;
 
+	/** Demo data is created for this account only. Empty means no demo data. */
+	@Value("${app.demo.admin-email:}")
+	private String adminEmail;
+
 	@Override
 	public void run(String... args) {
-		Optional<User> adminOpt = userRepository.findByEmail("admin@gmail.com");
+		if (adminEmail.isBlank()) {
+			return;
+		}
+
+		Optional<User> adminOpt = userRepository.findByEmail(adminEmail);
 		if (adminOpt.isPresent()) {
 			seedData(adminOpt.get());
 		} else {

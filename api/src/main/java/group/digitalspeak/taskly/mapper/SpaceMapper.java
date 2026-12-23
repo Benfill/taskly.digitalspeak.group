@@ -1,5 +1,8 @@
 package group.digitalspeak.taskly.mapper;
 
+import org.mapstruct.NullValuePropertyMappingStrategy;
+import org.mapstruct.MappingTarget;
+import org.mapstruct.BeanMapping;
 import java.util.List;
 
 import org.mapstruct.Mapper;
@@ -36,4 +39,7 @@ public abstract class SpaceMapper { // Changed to abstract class
 	public abstract Space dtoToEntity(SpaceReq savedSpace);
 
 	public abstract List<SpaceResp> entitiesToDto(List<Space> entities);
+
+	@BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+	public abstract void updateEntity(SpaceReq req, @MappingTarget Space entity);
 }

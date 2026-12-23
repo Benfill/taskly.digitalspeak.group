@@ -1,11 +1,13 @@
 package group.digitalspeak.taskly.service.impl;
 
+import group.digitalspeak.taskly.model.entity.User;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.rest.webmvc.ResourceNotFoundException;
+import group.digitalspeak.taskly.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -57,8 +59,14 @@ public class WorkspaceService implements IWorkspaceService {
 		Workspace savedWorkspace = workspaceRepository.save(workspace);
 
 		// Add owner as member
-		WorkspaceMember member = memberService.addMemberToWorkspace(savedWorkspace.getId(), ownerId,
-				WorkspaceRole.OWNER);
+		User owner = userRepository.findById(ownerId)
+				.orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + ownerId));
+		WorkspaceMember member = new WorkspaceMember();
+		member.setUser(owner);
+		member.setWorkspace(savedWorkspace);
+		member.setRole(WorkspaceRole.OWNER);
+		member.setJoinedAt(LocalDateTime.now());
+		memberRepository.save(member);
 
 		// Return workspace with members
 		return mapper.entityToDto(savedWorkspace);

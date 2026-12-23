@@ -18,8 +18,6 @@ public interface ITagService {
 
 	List<TagResp> getBySpaceId(UUID spaceId);
 
-	List<TagResp> getByNameContainingIgnoreCase(String name);
-
 	List<TagResp> getBySpaceIdAndNameContainingIgnoreCase(UUID spaceId, String name);
 
 	Tag getById(UUID id);

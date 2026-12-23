@@ -23,6 +23,10 @@ auth:
   jwt:
     secret: ${JWT_SIGNING_KEY}
     expiration: ${JWT_TOKEN_VALIDITY:86400000}
+  # First administrator. No account is created when either value is empty.
+  admin:
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
 
 logging:
   level:

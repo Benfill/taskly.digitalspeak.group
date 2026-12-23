@@ -1,10 +1,10 @@
 package group.digitalspeak.taskly.exception;
 
+import org.springframework.security.access.AccessDeniedException;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.springframework.data.rest.webmvc.ResourceNotFoundException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -63,6 +63,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		return buildErrorResponse(ex.getMessage(), HttpStatus.UNAUTHORIZED, request);
 	}
 
+	@ExceptionHandler(AccessDeniedException.class)
+	public ResponseEntity<Object> handleAccessDeniedException(AccessDeniedException ex, WebRequest request) {
+		return buildErrorResponse(ex.getMessage(), HttpStatus.FORBIDDEN, request);
+	}
+
 	@ExceptionHandler(ServiceException.class)
 	public ResponseEntity<Object> handleServiceException(ServiceException ex, WebRequest request) {
 		return buildErrorResponse(ex.getMessage(), HttpStatus.CONFLICT, request);
@@ -70,8 +75,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
 	@ExceptionHandler(Exception.class)
 	public ResponseEntity<ErrorDetails> handleGlobalException(Exception ex, WebRequest request) {
+		logger.error("Unexpected error", ex);
 		ErrorDetails errorDetails = new ErrorDetails(LocalDateTime.now(), HttpStatus.INTERNAL_SERVER_ERROR.value(),
-				"Internal Server Error", ex.getMessage(), request.getDescription(false));
+				"Internal Server Error", "An unexpected error occurred", request.getDescription(false));
 		return new ResponseEntity<>(errorDetails, HttpStatus.INTERNAL_SERVER_ERROR);
 	}
 }

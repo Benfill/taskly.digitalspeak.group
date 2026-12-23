@@ -21,10 +21,15 @@ public interface TaskRepository extends JpaRepository<Task, UUID> {
 
 	Task findBySubtasksId(UUID subtaskId);
 
-	List<Task> findByNameContainingIgnoreCase(String name);
+	@Query("SELECT t FROM Task t WHERE LOWER(t.name) LIKE LOWER(CONCAT('%', :name, '%')) AND EXISTS (SELECT 1 FROM WorkspaceMember m "
+			+ "WHERE m.workspace = t.taskList.space.workspace AND m.user.id = :userId)")
+	List<Task> searchByNameForMember(@Param("name") String name, @Param("userId") UUID userId);
 
 	@Query("SELECT t FROM Task t WHERE t.status.id = :statusId")
 	List<Task> findByStatusId(@Param("statusId") UUID statusId);
 
-	List<Task> findByDueDateBetween(LocalDateTime start, LocalDateTime end);
+	@Query("SELECT t FROM Task t WHERE t.dueDate BETWEEN :start AND :end AND EXISTS (SELECT 1 FROM WorkspaceMember m "
+			+ "WHERE m.workspace = t.taskList.space.workspace AND m.user.id = :userId)")
+	List<Task> findByDueDateBetweenForMember(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end,
+			@Param("userId") UUID userId);
 }

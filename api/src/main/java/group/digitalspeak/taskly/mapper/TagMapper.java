@@ -1,5 +1,8 @@
 package group.digitalspeak.taskly.mapper;
 
+import org.mapstruct.NullValuePropertyMappingStrategy;
+import org.mapstruct.MappingTarget;
+import org.mapstruct.BeanMapping;
 import java.util.List;
 
 import org.mapstruct.Mapper;
@@ -20,4 +23,7 @@ public interface TagMapper {
 	Tag dtoToEntity(TagReq req);
 
 	List<TagResp> entitiesToDto(List<Tag> entities);
+
+	@BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+	void updateEntity(TagReq req, @MappingTarget Tag entity);
 }

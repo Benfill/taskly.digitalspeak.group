@@ -1,5 +1,8 @@
 package group.digitalspeak.taskly.mapper;
 
+import org.mapstruct.NullValuePropertyMappingStrategy;
+import org.mapstruct.MappingTarget;
+import org.mapstruct.BeanMapping;
 import java.util.List;
 
 import org.mapstruct.Mapper;
@@ -21,4 +24,7 @@ public interface TaskTypeMapper {
 
 	@Mapping(target = "updatedAt", source = "entity.updatedAt")
 	List<TaskTypeResp> entitiesToDto(List<TaskType> entities);
+
+	@BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+	void updateEntity(TaskTypeReq req, @MappingTarget TaskType entity);
 }

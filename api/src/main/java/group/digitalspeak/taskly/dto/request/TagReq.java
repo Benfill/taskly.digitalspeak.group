@@ -17,7 +17,6 @@ public class TagReq {
 	private String name;
 	private String color;
 
-	@NotBlank(message = "space id is required")
 	@NotNull(message = "space id is required")
 	private UUID spaceId;
 }
