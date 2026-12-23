@@ -1,139 +1,160 @@
-# 🧠 Taskly - A Task Management Platform
+# Taskly
 
-Taskly is an advanced project and task management platform developed as part of an internship at [Digital Speak Group](https://digitalspeakgroup.com). Inspired by tools like ClickUp, Taskly empowers teams to collaborate, manage workspaces, create tasks, and track progress — all in a modular and scalable architecture.
+Taskly is a project and task management application inspired by ClickUp. I built it during my final-year internship at [Digital Speak Group](https://digitalspeakgroup.com), between April and June 2025.
 
-## 🏗️ Project Architecture
+It has three parts: a Spring Boot API, a separate Spring Boot authentication service, and a Next.js web client.
 
-- **Backend:** Spring Boot (Java 17)
-- **Frontend:** Next.js (WIP)
-- **Authentication:** Custom Spring Boot-based Auth Service (integrated via Maven dependency/JAR)
-- **Database:** PostgreSQL (recommended)
-- **Security:** JWT authentication, role-based access control
-- **Modular:** Clean package structure with DTOs, mappers, services, repositories
+> **Project status: in progress, not production ready.**
+> The API and the authentication service run and work together. The web client is only partly connected to them: some pages show sample data, and the admin pages are empty files. There is no public demo.
 
----
+## What works today
 
-## 📦 Features
+| Area | API | Web client |
+| --- | --- | --- |
+| Register, log in, log out, current user | Yes | Yes |
+| Workspaces | Create, read, update, delete, search | List and create |
+| Workspace members and roles | List, add, remove, change role | No |
+| Spaces | Create, read, update, delete, search | Navigation, overview and create |
+| Folders and task lists | Create, read, update, delete | Navigation only |
+| Tasks | Create, read, update, delete, assign, tag, change status, filter by date, search | Creation form only, see [Known limits](#known-limits) |
+| Statuses, task types and tags | Create, read, update, delete | No management screen |
 
-### ✅ Core Modules
-- 🛠 **Create & Manage Tasks**
-- 🗂 **Spaces, Views & Folders**
-- 🧩 **Custom Fields & Tags**
-- 🧑‍🤝‍🧑 **Team & Member Roles**
-- 🔐 **Secure Auth with Custom Auth Module**
-- 🔁 **Task Progress Tracking**
-- 💬 **Comments & Notifications**
-- ⏱ **Time Tracking**
+### Planned, not implemented
 
-### 🛡️ Roles & Permissions
-| Role   | Access Level |
-|--------|--------------|
-| Admin  | Full control: manage users, roles, tasks, settings |
-| Member | Can collaborate, create tasks, and track work |
-| Guest  | Limited access to public spaces/tasks |
+Entities and some service interfaces exist for the items below, but they have **no API endpoint and no working screen**:
 
----
+- Comments and notifications
+- Time tracking
+- Custom fields
+- Saved views, such as board or calendar
+- Reports
 
-## 📂 Folder Structure (Backend)
+### Web pages that use sample data
 
-```plaintext
-src/
-└── main/
-    └── java/group/digitalspeak/taskly/
-        ├── configs/
-        ├── controller/
-        ├── dto/
-        ├── exception/
-        ├── mapper/
-        ├── model/
-        │   └── entity/
-        │       ├── enums/
-        │       └── *.java (Entities)
-        ├── repository/
-        ├── security/service/
-        ├── service/
-        ├── validation/
-        └── TasklyApplication.java
+| Page | State |
+| --- | --- |
+| `/login`, `/register` | Connected to the API |
+| `/spaces/[spaceId]` | Space details come from the API. Its tasks do not load, because the page asks for them with the wrong identifier. |
+| `/dashboard` | Statistics and recent activity are written in the code |
+| `/spaces/[spaceId]/task-lists/[taskListId]` | Tasks and users are written in the code |
+| `/adminDashboard`, `/users`, `/roles`, `/workspaces` | Empty files, they return an error |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Browser["Web client<br/>Next.js, port 3000"] -->|"HTTP, jwt cookie"| API["API<br/>Spring Boot, port 8080"]
+    API -->|"login, register, validate token"| Auth["Auth service<br/>Spring Boot, port 8081"]
+    API --> DB[("PostgreSQL<br/>tasklydb")]
+    Auth --> DB
 ```
 
----
+- **API** (`api/`): workspaces, spaces, folders, task lists and tasks. Layers: controller, service, repository, with DTOs and MapStruct mappers.
+- **Auth service** (`auth-service/`): owns passwords and tokens. It is a separate application that the API calls over HTTP.
+- **Web client** (`web-client/`): Next.js App Router. It only talks to the API.
+- Both services use the same database and share the `users` table.
 
-## 🧱 Entity Overview
+Data is organised as Workspace > Space > Folder > Task list > Task.
 
-Key Entities include:
+Diagrams: [class diagram](./Docs/taskly_class_diagram.png) and [use case diagram](./Docs/taskly_use_case.png). They show the full design, including the planned parts.
 
-- `User`, `Team`, `Workspace`, `WorkspaceMember`
-- `Task`, `Comment`, `Status`, `Notification`
-- `TimeTracking`, `Tag`, `CustomField`, `Folder`, `View`, `List`
+### Authentication
 
-See [Class Diagram](./Docs/taskly_class_diagram.png) for details.
+1. The client sends the email and password to `POST /api/auth/login` on the API.
+2. The API forwards them to the auth service, which checks the BCrypt password hash and returns a JWT signed with HS256, valid for 24 hours by default.
+3. The API stores the token in a `jwt` cookie marked `HttpOnly` and `Secure`.
+4. On each request the API reads the token from the cookie, or from an `Authorization: Bearer` header, and asks the auth service to validate it.
 
----
+The API keeps no session. It accepts cross-origin requests from `http://localhost:3000` only.
 
-## 🧑‍💻 Use Case Diagram
+### Workspace roles
 
-Taskly supports a wide range of use cases such as:
+The roles are `OWNER`, `ADMIN`, `DEVELOPPER` (spelled this way in the code), `MEMBER` and `GUEST`. The person who creates a workspace becomes its owner.
 
-- Task creation, assignment, and customization
-- Space and role configuration
-- Progress tracking and notifications
+| Action | Who can do it |
+| --- | --- |
+| Read a workspace and its content | Every member |
+| Create, update and delete folders, task lists, tasks, tags and statuses | Every member except `GUEST` |
+| Update the workspace, manage its spaces and members | `OWNER`, `ADMIN` |
+| Appoint, change or remove an `ADMIN` | `OWNER` |
+| Delete the workspace | `OWNER` |
 
-See [Use Case Diagram](./Docs/taskly_use_case.png)
+Members can leave a workspace. The owner cannot be removed, and their role cannot be changed. `DEVELOPPER` and `MEMBER` have the same rights for now.
 
----
+## Tech stack
 
-## 🔐 Custom Auth Service
+- **Backend:** Java 17, Spring Boot 3.3, Spring Security, Spring Data JPA, MapStruct, Maven
+- **Database:** PostgreSQL
+- **Frontend:** Next.js 15, React 19, TypeScript, Tailwind CSS, Axios
+- **Tooling:** Docker Compose for the two services and the database
 
-A standalone authentication and authorization service is provided as a separate **Spring Boot module** and integrated into Taskly via:
+## Getting started
 
-- Maven dependency or direct JAR import
-- JWT-based stateless authentication
-- Token validation filters and role-checks
-- Secure endpoints with granular access control
-
-This ensures modularity, reusability, and centralized user management across future services.
-You can test it with [Auth Tester](./test-auth-integration.sh).
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-- Java 17+
-- Maven 3.8+
-- PostgreSQL
-- Node.js (for frontend)
-
-### Setup (Backend)
+You need Java 17 or later, Node.js 18.18 or later, and either Docker or a local PostgreSQL and Maven.
 
 ```bash
-# Clone the repository
-git clone https://github.com/Benfill/taskly-digitalspeak-group.git
-cd taskly-digitalspeak-group
-
-# Run backend
-cd api
-./mvnw spring-boot:run
+git clone https://github.com/Benfill/taskly.digitalspeak.group.git
+cd taskly.digitalspeak.group
+cp api/.env.example api/.env
+cp auth-service/.env.example auth-service/.env
 ```
 
-> Make sure to configure database connection in `application.yml`.
+Run `openssl rand -base64 32` and put the result in `JWT_SIGNING_KEY` in **both** `.env` files. The `.env` files are ignored by Git and must stay that way.
 
----
+### Option 1: Docker Compose
 
-## 🧑‍🎓 About the Developer
+```bash
+docker compose up --build
+```
 
-Hi! I'm **Anass Benfillous**, an intern at Digital Speak Group. During this internship, I handled the development of Taskly, including:
+This starts PostgreSQL, the auth service and the API. The web client is not included, so start it as shown below.
 
-- Full Spring Boot API structure
-- Independent Auth microservice
-- Diagrams (UML, use case, class)
-- RESTful endpoints and layered architecture
-- Nextjs For frontend
+### Option 2: run the services locally
 
-The frontend will be developed using **Next.js** and integrated soon.
+1. Create a PostgreSQL database named `tasklydb`.
+2. In both `.env` files, set `DB_URL=jdbc:postgresql://localhost:5432/tasklydb` and your database user and password.
+3. In `api/.env`, set `AUTH_SERVICE_URL=http://localhost:8081`.
+4. Start the auth service first, because the API calls it:
 
----
+   ```bash
+   cd auth-service
+   mvn spring-boot:run
+   ```
 
-## 📃 License
+5. Then, in a second terminal:
 
-MIT License © 2025 Digital Speak Group / Anass Benfillous
+   ```bash
+   cd api
+   mvn spring-boot:run
+   ```
+
+### Web client
+
+```bash
+cd web-client
+echo "NEXT_PUBLIC_API_BASE_URL=http://localhost:8080/api" > .env.local
+npm install --legacy-peer-deps
+npm run dev
+```
+
+Open <http://localhost:3000> and create an account on the register page.
+
+To start with an administrator and a sample workspace, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `auth-service/.env`, and the same `ADMIN_EMAIL` in `api/.env`, before the first start. Without them, no account and no sample data are created.
+
+## Known limits
+
+- `npm run build` fails in the web client because the admin pages are empty. Use `npm run dev`.
+- The web client calls addresses that the API does not have: the lists of statuses and task types. The task creation form depends on them, so its choices stay empty.
+- The automated tests cover workspace permissions and login (26 tests in the API, 4 in the auth service). They run on an in-memory database. The web client has no tests.
+
+## Documentation
+
+- [API](./api/README.md)
+- [Auth service](./auth-service/README.md)
+- [Web client](./web-client/README.md)
+
+## Author
+
+[Anass Benfillous](https://github.com/Benfill): API, authentication service, web client and diagrams, as an intern at Digital Speak Group.
+
+No licence has been chosen for this repository.
