@@ -40,7 +40,7 @@ The last two expect `Authorization: Bearer <token>`.
 - Passwords are hashed with BCrypt.
 - Tokens are signed with HS256.
 - Password reset is not implemented, and tokens are not refreshed.
-- The first start creates global roles and a demo account for local development, `admin@gmail.com` with the password `password`. Change or remove it before any deployment.
+- The first start creates global roles and a demo account for local development, defined in `AdminUserSeeder`. Remove it before any deployment.
 - The global roles (`ROLE_ADMIN`, `ROLE_DEVELOPER`, `ROLE_MEMBER`, `ROLE_VIEWER`) are not used by the API, which has its own [workspace roles](../README.md#workspace-roles).
 
 ## Tests

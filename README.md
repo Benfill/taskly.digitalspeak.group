@@ -137,7 +137,7 @@ npm install --legacy-peer-deps
 npm run dev
 ```
 
-Open <http://localhost:3000>. The demo account for local development is `admin@gmail.com` with the password `password`. Change or remove it before any deployment.
+Open <http://localhost:3000>. Create an account on the register page, or use the demo account that `AdminUserSeeder` in the auth service creates for local development. Remove that account before any deployment.
 
 ## Known limits
 
