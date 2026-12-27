@@ -5,7 +5,7 @@ Taskly is a project and task management application inspired by ClickUp. I built
 It has three parts: a Spring Boot API, a separate Spring Boot authentication service, and a Next.js web client.
 
 > **Project status: in progress, not production ready.**
-> The API and the authentication service run and work together. The web client is only partly connected to them: some pages show sample data, and the admin pages are empty files. There is no public demo.
+> The API and the authentication service run and work together. The web client is only partly connected to them: some pages show sample data, and there are no admin pages. There is no public demo.
 
 ## What works today
 
@@ -37,7 +37,6 @@ Entities and some service interfaces exist for the items below, but they have **
 | `/spaces/[spaceId]` | Space details come from the API. Its tasks do not load, because the page asks for them with the wrong identifier. |
 | `/dashboard` | Statistics and recent activity are written in the code |
 | `/spaces/[spaceId]/task-lists/[taskListId]` | Tasks and users are written in the code |
-| `/adminDashboard`, `/users`, `/roles`, `/workspaces` | Empty files, they return an error |
 
 ## Architecture
 
@@ -83,7 +82,7 @@ Members can leave a workspace. The owner cannot be removed, and their role canno
 
 ## Tech stack
 
-- **Backend:** Java 17, Spring Boot 3.3, Spring Security, Spring Data JPA, MapStruct, Maven
+- **Backend:** Java 17, Spring Boot 3.5, Spring Security, Spring Data JPA, MapStruct, Maven
 - **Database:** PostgreSQL
 - **Frontend:** Next.js 15, React 19, TypeScript, Tailwind CSS, Axios
 - **Tooling:** Docker Compose for the two services and the database
@@ -143,7 +142,6 @@ To start with an administrator and a sample workspace, set `ADMIN_EMAIL` and `AD
 
 ## Known limits
 
-- `npm run build` fails in the web client because the admin pages are empty. Use `npm run dev`.
 - The web client calls addresses that the API does not have: the lists of statuses and task types. The task creation form depends on them, so its choices stay empty.
 - The automated tests cover workspace permissions and login (26 tests in the API, 4 in the auth service). They run on an in-memory database. The web client has no tests.
 

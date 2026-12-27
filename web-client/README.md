@@ -32,7 +32,6 @@ Open <http://localhost:3000>. The API accepts requests from this address only.
 | Task creation form | Partly connected. It asks for lists of statuses and task types that the API does not provide, so these choices stay empty. |
 | `/dashboard` | Sample data in the code |
 | `/spaces/[spaceId]/task-lists/[taskListId]` | Sample data in the code |
-| `/adminDashboard`, `/users`, `/roles`, `/workspaces` | Empty files, they return an error |
 
 `middleware.ts` sends visitors without a `jwt` cookie to the login page. It checks that the cookie exists, and the API checks that the token is valid.
 
@@ -41,7 +40,7 @@ Open <http://localhost:3000>. The API accepts requests from this address only.
 | Command | Purpose |
 | --- | --- |
 | `npm run dev` | Development server |
-| `npm run build` | Production build. It fails for now because the admin pages are empty. |
+| `npm run build` | Production build |
 | `npm start` | Serve a finished build |
 | `npm run lint` | Next.js lint command. ESLint is not configured yet, so it opens the setup question. |
 
