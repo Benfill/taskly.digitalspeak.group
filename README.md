@@ -1,6 +1,6 @@
 # Taskly
 
-Taskly is a project and task management application inspired by ClickUp. I built it during my final-year internship at [Digital Speak Group](https://digitalspeakgroup.com), between April and June 2025.
+Taskly is a project and task management application inspired by ClickUp. I built it during my final-year internship at [Digital Speak Group](https://digitalspeakgroup.com), from April to July 2025.
 
 It has three parts: a Spring Boot API, a separate Spring Boot authentication service, and a Next.js web client.
 
